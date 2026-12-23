@@ -1,0 +1,30 @@
+{
+ "name": "試聴ガイド推測ツール",
+ "short_name": "試聴ガイド",
+ "description": "曲を読み込むと、試聴で注目する所を時間つきで教えます。",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e8edef",
+ "theme_color": "#14212b",
+ "lang": "ja",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
