@@ -132,7 +132,7 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
     <div class="songs" id="songs" hidden></div>
     <div class="drop" id="drop">
       <button type="button" class="btn main" id="pick">曲を読み込む</button>
-      <p class="sub" id="about">WAV、FLAC、MP3、M4A、OGG など。調べるのはこの端末の中だけで、曲はどこにも送りません。</p>
+      <p class="sub" id="about">WAV、FLAC、MP3、M4A、OGG など。調べるのはこの端末の中だけで、曲はどこにも送らず、コピーも残しません。</p>
       <button type="button" class="btn" id="tabOpen" aria-expanded="false">YouTube などのタブの音を測る</button>
       <p class="sub" style="margin:0">曲のファイルがあれば、「曲を読み込む」のほうが早くて正確です。</p>
       <button type="button" class="link" id="sample" style="justify-self:start">サンプルの曲で試す</button>
@@ -799,7 +799,7 @@ function render() {
   const can = urls.has(s.id), open = $('more') && $('more').open; let h = `<h2 style="overflow-wrap:anywhere">${esc(s.title)}</h2><p class="sum">${summary(s.m, kindOf(s))}</p>${quick()}`;
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
   h += `<fieldset class="kind"><legend>曲の種類（合わせると、説明の言葉が変わります）</legend><div class="seg">${KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${kindOf(s) === k}">${n}</button>`).join('')}</div></fieldset>`;
-  h += can ? '<button type="button" class="btn main big" id="full">通して聴く（聴きどころを表示）</button>' : s.tab ? `<div class="note">${s.part ? `<p><b>曲の一部（${Math.round(s.m.dur)} 秒ぶん）だけを測りました。</b>曲の傾向はだいたい分かりますが、もっと目立つ所が、ほかにあるかもしれません。「強弱」と「小さい音」は、最後まで測ると変わることがあります。</p>` : ''}<p>${s.yt ? '時間のボタンを押すと、動画のその場面が開きます。' : '下の時間を見ながら、動画のその場面を再生して聴いてください。'}</p>${s.late ? '<p><b>取り込みを始めたとき、もう音が鳴っていました。</b>曲の頭が入っていないかもしれません。</p>' : ''}<label class="f">動画と時間がずれているとき：取り込みが始まったのは、動画の何秒の所ですか<input type="number" id="tabOff" min="0" max="36000" step="1" inputmode="numeric" value="${off}" style="max-width:120px"></label><p class="sub" style="margin:4px 0 0">たとえば 10 と入れると、下の時間がすべて 10 秒ずれて、動画と合います。</p></div>` : `<div class="note"><p>曲は保存していないので、ここで鳴らすには「${esc(s.file)}」をもう一度読み込んでください。聴きどころは残っています。</p><button type="button" class="btn" data-again>${s.sample ? 'サンプルを鳴らせるようにする' : '曲を読み込み直す'}</button></div>`;
+  h += can ? '<button type="button" class="btn main big" id="full">通して聴く（聴きどころを表示）</button>' : s.tab ? `<div class="note">${s.part ? `<p><b>曲の一部（${Math.round(s.m.dur)} 秒ぶん）だけを測りました。</b>曲の傾向はだいたい分かりますが、もっと目立つ所が、ほかにあるかもしれません。「強弱」と「小さい音」は、最後まで測ると変わることがあります。</p>` : ''}<p>${s.yt ? '時間のボタンを押すと、動画のその場面が開きます。' : '下の時間を見ながら、動画のその場面を再生して聴いてください。'}</p>${s.late ? '<p><b>取り込みを始めたとき、もう音が鳴っていました。</b>曲の頭が入っていないかもしれません。</p>' : ''}<label class="f">動画と時間がずれているとき：取り込みが始まったのは、動画の何秒の所ですか<input type="number" id="tabOff" min="0" max="36000" step="1" inputmode="numeric" value="${off}" style="max-width:120px"></label><p class="sub" style="margin:4px 0 0">たとえば 10 と入れると、下の時間がすべて 10 秒ずれて、動画と合います。</p></div>` : `<div class="note"><p>${spot1.has(s.id) ? `「${esc(s.file)}」の場所を覚えています。下のボタンを押すと、選び直さずに鳴らせます。許可を聞かれたら、許可してください。` : `曲は保存していないので、ここで鳴らすには「${esc(s.file)}」をもう一度読み込んでください。聴きどころは残っています。`}</p><button type="button" class="btn" data-again>${s.sample ? 'サンプルを鳴らせるようにする' : spot1.has(s.id) ? 'この曲を鳴らせるようにする' : '曲を読み込み直す'}</button></div>`;
   h += instHtml(s, can) + mapHtml(s, can) + '<p class="sub" style="margin:10px 0 18px">ヘッドホンやイヤホンは、左右を正しく着けてください。初めてなら「まずここ」の付いた所だけで十分です。灰色の枠は、機材による聞こえ方の違いの例です。どちらが良い・悪いではありません。</p>';
   h += G.filter((p) => !p.extra).map((p) => ptHtml(p, can)).join('') + moreHtml(can, open);
   h += `<div class="row" style="border-top:1px solid var(--line);padding:18px 0 0"><button type="button" class="btn" data-copy>聴きどころをコピー</button><button type="button" class="link" data-del>この曲を消す</button></div>`;
@@ -968,7 +968,26 @@ function tabFinish(c) {
 }
 const TITLE = document.title; document.addEventListener('visibilitychange', () => { if (!document.hidden && document.title === '測り終わりました') document.title = TITLE; });
 const tabCan = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.AudioWorkletNode) && !/Android|iPhone|iPad|Firefox/.test(navigator.userAgent) && !(/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent));
-const openFile = (f) => { if (f) run(async () => f, { file: f.name, title: f.name.replace(/\.[^.]+$/, '') }); };
+const openFile = async (f, h) => { if (!f || busy || cap) return f && run(async () => f, {}); await run(async () => f, { file: f.name, title: f.name.replace(/\.[^.]+$/, '') }); const s = song(); if (h && $('err').hidden && s && s.file === f.name && urls.has(s.id)) hset(s.id, { h, size: f.size }); };
+/* ---------- 曲の場所だけを覚える (対応しているブラウザだけ)。曲そのものはコピーしない ---------- */
+const spot1 = new Map();                                      // 曲の id → { h: ファイルの場所, size }
+const hdb = (mode, fn) => new Promise((ok, ng) => { const q = indexedDB.open('listening-guide', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onerror = () => ng(q.error); q.onsuccess = () => { const db = q.result, t = db.transaction('h', mode), r = fn(t.objectStore('h')); t.oncomplete = () => { db.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { db.close(); ng(t.error); }; }; });
+const hset = (id, v) => { spot1.set(id, v); hdb('readwrite', (o) => o.put(v, id)).catch(() => {}); }, hdel = (id) => { spot1.delete(id); hdb('readwrite', (o) => o.delete(id)).catch(() => {}); };
+async function hinit() { try { const ks = await hdb('readonly', (o) => o.getAllKeys()); for (const k of ks) { if (!S.songs.some((s) => s.id === k)) { hdel(k); continue; } const v = await hdb('readonly', (o) => o.get(k)); if (v && v.h) { spot1.set(k, v); if (await v.h.queryPermission({ mode: 'read' }) === 'granted') await back(k, true); } } if (!busy && spot1.size) render(); } catch (e) { /* 覚えられない環境 */ } }
+// 覚えた場所から、もう一度鳴らせるようにする。測り直さない。quiet: 開いたときに自動で行う場合
+async function back(id, quiet) {
+  const v = spot1.get(id); if (!v || urls.has(id)) return false;
+  try {
+    if (!quiet && await v.h.queryPermission({ mode: 'read' }) !== 'granted' && await v.h.requestPermission({ mode: 'read' }) !== 'granted') { toast('読み込みが許可されなかったので、鳴らせません。「別の曲を読み込む」から選び直すこともできます。'); return false; }
+    const f = await v.h.getFile(); if (f.size !== v.size) { if (!quiet) { toast('ファイルの中身が変わっているので、測り直します。'); openFile(f, v.h); } return false; }
+    urls.set(id, URL.createObjectURL(f)); if (!quiet) { render(); toast('鳴らせるようになりました。'); } return true;
+  } catch (e) { if (quiet) return false; hdel(id); render(); toast('前の場所に曲が見つかりませんでした。曲を選び直してください。'); return false; }
+}
+async function pickFile() {
+  if (!window.showOpenFilePicker) return $('file').click();
+  let h; try { [h] = await showOpenFilePicker({ types: [{ description: '曲', accept: { 'audio/*': ['.flac', '.wav', '.mp3', '.m4a', '.ogg', '.opus', '.aac'] } }] }); } catch (e) { if (e.name !== 'AbortError') $('file').click(); return; }
+  try { openFile(await h.getFile(), h); } catch (e) { fail('曲を開けませんでした。もう一度選んでください。'); }
+}
 /* サンプル: 0〜6 秒 静かな和音 → 余韻 → 11〜25 秒 全部の音 → 静かな終わり */
 function sampleWav() {
   const n = SR * 34, L = new Float32Array(n), R = new Float32Array(n); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
@@ -992,7 +1011,7 @@ const openSample = () => run(async () => { await breathe(); return sampleWav(); 
 let toastT = 0;
 function toast(t, act, fn) { const e = $('toast'); e.innerHTML = `<span>${esc(t)}</span>${act ? `<button type="button">${esc(act)}</button>` : ''}`; e.hidden = false; if (act) e.querySelector('button').onclick = () => { e.hidden = true; fn(); }; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, act ? 7000 : 3500); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* 下で知らせる */ } a.remove(); return ok; } }
-$('pick').onclick = () => { warm(); $('file').click(); }; $('sample').onclick = openSample; $('stop').onclick = stop;
+$('pick').onclick = () => { warm(); pickFile(); }; $('sample').onclick = openSample; $('stop').onclick = stop;
 $('tabOpen').onclick = () => { const o = $('tab').hidden; $('tab').hidden = !o && !cap; $('tabOpen').setAttribute('aria-expanded', String(!$('tab').hidden)); $('tabNo').hidden = tabCan(); if (!cap) $('tabReady').hidden = !tabCan(); };
 $('tabGo').onclick = () => { if ($('tabUrl').value.trim() && !ytId($('tabUrl').value)) return fail('YouTube のリンクを読み取れませんでした。動画のリンクを貼り直すか、空にしてください。'); tabStart(); };
 $('res').addEventListener('change', (e) => { if (e.target.id !== 'tabOff') return; const s = song(); s.off = clamp(Math.round(+e.target.value) || 0, 0, 36000); save(); render(); toast('時間を直しました。'); });
@@ -1000,13 +1019,13 @@ $('tabEnd').onclick = () => { if (cap) { cap.part = cap.n - cap.last < cap.sr; t
 $('file').onchange = (e) => { openFile(e.target.files[0]); e.target.value = ''; };
 for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('on'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('on'); });
-document.addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('on'); openFile(e.dataTransfer.files[0]); });
+document.addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('on'); const f = e.dataTransfer.files[0], it = [...e.dataTransfer.items].find((x) => x.kind === 'file'), g = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null; if (f) Promise.resolve(g).catch(() => null).then((h) => openFile(f, h && h.kind === 'file' ? h : null)); });
 $('songs').onclick = (e) => { const b = e.target.closest('[data-song]'); if (b) { stop(); S.cur = b.dataset.song; save(); render(); } };
 $('res').addEventListener('click', async (e) => {
   const s = song(), t = e.target.closest('button'); if (!s || !t) return; const d = t.dataset;
   if (t.id === 'full') return full(); if (d.play) return play(d.play, +d.i); if (d.go) { const el = $('res').querySelector(`.pt[data-k=${d.go}], li[data-k=${d.go}]`); if (!el) return; if ($('more').contains(el)) $('more').open = true; el.scrollIntoView({ behavior: calm(), block: el.tagName === 'LI' ? 'center' : 'start' }); return; }
   if (d.kind) { if (d.kind === kindOf(s)) return; stop(); s.kind = d.kind; save(); render(); return $('res').querySelector(`[data-kind=${d.kind}]`).focus(); }
-  if ('again' in d) return s.sample ? openSample() : $('file').click();
+  if ('again' in d) return s.sample ? openSample() : spot1.has(s.id) ? back(s.id) : pickFile();
   if ('copy' in d) return toast(await copy(text(s)) ? 'コピーしました。' : 'コピーできませんでした。');
   if ('del' in d) { const i = S.songs.indexOf(s); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render(); toast('曲を消しました。', '元に戻す', () => { S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); }); }
 });
@@ -1024,6 +1043,7 @@ if (!Y_W && /^https?:$/.test(location.protocol)) {
   $('homeNo').onclick = () => { $('home').hidden = true; try { localStorage.setItem('listening-guide-home', 'no'); } catch (e) { /* 保存できない */ } };
 }
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.songs)) S = d; render(); } catch (e) { S = { songs: [], cur: '' }; render(); }
+if (window.showOpenFilePicker) hinit();
 </script>
 </body>
 </html>
