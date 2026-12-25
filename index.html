@@ -199,13 +199,13 @@ button:active:not(:disabled) { transform: scale(0.985); }
   font-size: 15px;
   box-shadow: var(--shadow-btn);
 }
-.btn:hover:not(:disabled) { background: var(--soft); border-color: var(--sub); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--soft); border-color: var(--sub); } }
 .btn.main {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--sheet);
 }
-.btn.main:hover:not(:disabled) { opacity: 0.9; }
+@media (hover: hover) { .btn.main:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--sheet); opacity: 0.9; } }
 .btn.quiet { border-color: var(--line); font-weight: 600; box-shadow: none; }
 .btn:disabled { opacity: 0.42; cursor: default; box-shadow: none; }
 
@@ -221,7 +221,7 @@ button:active:not(:disabled) { transform: scale(0.985); }
   text-underline-offset: 4px;
   min-height: 44px;
 }
-.link:hover { text-decoration-color: var(--a); }
+@media (hover: hover) { .link:hover { text-decoration-color: var(--a); } }
 
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -270,7 +270,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   font-weight: 700;
   color: var(--sub);
 }
-.view button:hover:not([aria-current]) { color: var(--ink); background: var(--soft); }
+@media (hover: hover) { .view button:hover:not([aria-current]) { color: var(--ink); background: var(--soft); } }
 .view button[aria-current] {
   color: var(--ink);
   background: var(--soft);
@@ -304,8 +304,13 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
 .drop.on { border-color: var(--a); background: var(--a-soft); }
 .drop .btn.main { width: 100%; min-height: 54px; font-size: 16.5px; border-radius: 12px; }
 .drop p { margin: 0; }
-.prog { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
-.prog i { display: block; height: 100%; width: 0; background: var(--a); border-radius: 999px; transition: width 0.15s ease; }
+/* 読み込み中の棒。いつも見えるように、切り替えのすぐ下に出す */
+#progress { grid-column: 1 / -1; padding: 6px 12px 8px; }
+#ptext { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+.prog { height: 10px; background: var(--a-soft); border-radius: 999px; overflow: hidden; }
+.prog i { display: block; position: relative; overflow: hidden; height: 100%; width: 0; min-width: 28px; background: var(--a); border-radius: 999px; transition: width 0.15s ease; }
+.prog i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent); animation: prog 1.4s linear infinite; }
+@keyframes prog { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .err {
   color: var(--bad);
   background: color-mix(in srgb, var(--bad) 9%, transparent);
@@ -330,7 +335,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.songs button:hover { background: var(--soft); }
+@media (hover: hover) { .songs button:hover { background: var(--soft); } }
 .songs button[aria-pressed=true] {
   background: var(--ink);
   border-color: var(--ink);
@@ -416,7 +421,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   overflow: hidden;
   white-space: nowrap;
 }
-.lane button:hover { background: var(--mark); color: #1f1300; border-color: var(--mark); }
+@media (hover: hover) { .lane button:hover { background: var(--mark); color: #1f1300; border-color: var(--mark); } }
 .lane button.on {
   background: var(--ink);
   color: var(--sheet);
@@ -490,7 +495,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   text-align: left;
   line-height: 1.4;
 }
-.play:hover { background: var(--mark); border-color: var(--mark); color: #1f1300; }
+@media (hover: hover) { .play:hover { background: var(--mark); border-color: var(--mark); color: #1f1300; } }
 .play.on {
   background: var(--ink);
   border-color: var(--ink);
@@ -566,7 +571,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   font-weight: 600;
   color: var(--sub);
 }
-.seg button:hover { background: var(--soft); color: var(--ink); }
+@media (hover: hover) { .seg button:hover { background: var(--soft); color: var(--ink); } }
 .seg button[aria-pressed=true] {
   background: var(--ink);
   border-color: var(--ink);
@@ -625,7 +630,7 @@ label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 
   text-align: left;
   line-height: 1.5;
 }
-.jump:hover { text-decoration-color: var(--a); }
+@media (hover: hover) { .jump:hover { text-decoration-color: var(--a); } }
 
 /* アコーディオン（details / summary） */
 #more { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
@@ -691,7 +696,7 @@ details[open] > summary::after { transform: rotate(-135deg); }
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
-button.chip:hover, a.chip:hover { background: var(--soft); border-color: var(--sub); }
+@media (hover: hover) { button.chip:hover, a.chip:hover { background: var(--soft); border-color: var(--sub); } }
 button.chip.on, button.chip[aria-expanded=true] {
   background: var(--mark-soft);
   color: var(--mark-ink);
@@ -772,7 +777,7 @@ a.chip { gap: 6px; }
   min-height: 40px;
   padding: 6px 14px;
 }
-.bar .btn:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.45); }
+@media (hover: hover) { .bar .btn:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.45); } }
 
 .toast {
   position: fixed;
@@ -848,7 +853,7 @@ a.chip { gap: 6px; }
   font-variant-numeric: tabular-nums;
   box-shadow: var(--shadow-btn);
 }
-.five button:hover { background: var(--soft); border-color: var(--sub); }
+@media (hover: hover) { .five button:hover { background: var(--soft); border-color: var(--sub); } }
 .five button[aria-pressed=true] {
   background: var(--ink);
   border-color: var(--ink);
@@ -889,6 +894,7 @@ a.chip { gap: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   button, .prog i, summary::after { transition: none; }
+  .prog i::after { animation: none; }
   button:active:not(:disabled) { transform: none; }
 }
 </style>
@@ -900,7 +906,8 @@ a.chip { gap: 6px; }
   <p class="lead" id="topLead">曲を読み込むと、空間・定位・帯域・ボーカルの距離など、試聴で注目する所を時間つきで教えます。</p>
 </header>
 <main>
-  <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">曲の聴きどころ</button><button type="button" data-view="1">機材の感想を書く</button></nav>
+  <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">曲の聴きどころ</button><button type="button" data-view="1">機材の感想を書く</button>
+    <div id="progress" hidden><p id="ptext" role="status"></p><div class="prog"><i id="pbar"></i></div></div></nav>
   <section id="s1" aria-label="曲を選ぶ">
     <div class="songs" id="songs" hidden></div>
     <div class="row" id="songTools" style="margin:0 0 14px;gap:4px 20px" hidden><button type="button" class="link" id="delOne"></button><button type="button" class="link" id="delAll">全部消す</button></div>
@@ -946,7 +953,6 @@ a.chip { gap: 6px; }
         <p class="sub" style="margin:12px 0 0">広告や早送りが入ると、結果がずれます。取り込んだ音は測るためだけに使い、終わったら消します。</p>
       </div>
     </div>
-    <div id="progress" hidden style="margin-top:14px"><div class="prog"><i id="pbar"></i></div><p class="sub" id="ptext" role="status"></p></div>
     <p class="err" id="err" role="alert" hidden></p>
   </section>
   <section id="res" aria-label="この曲の聴きどころ" hidden></section>
@@ -1725,7 +1731,7 @@ const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'au
 // 圧縮すると、つぶれた山が少し戻る量 (dB)。同じ曲を圧縮して測った実測から決めた。m4a は、圧縮していない ALAC もあるので大きさで見分ける
 const packShift = (meta, blob, dur) => { if (meta.tab) return 1.2; const e = (/\.(\w+)$/.exec(meta.file || '') || [])[1], k = String(e).toLowerCase(); return k === 'mp3' ? .3 : k === 'ogg' || k === 'opus' ? 1.2 : k === 'aac' || (k === 'm4a' && blob && blob.size * 8 / dur < 5e5) ? .9 : 0; };
 async function run(getBlob, meta) {          // getBlob: 音源ファイルか、取り込みずみの AudioBuffer を返す
-  if (busy) return toast('今、ほかの曲を調べています。終わってから、もう一度選んでください。'); if (cap) return toast('タブの音を取り込んでいます。先に「やめる」か「ここまでで測る」を押してください。'); busy = true; warm(); fail(''); stop(); $('pick').disabled = $('sample').disabled = $('tabOpen').disabled = $('tabGo').disabled = true; $('progress').hidden = false; $('pbar').style.width = '3%'; $('ptext').textContent = '曲を開いています'; let ok = false;
+  if (busy) return toast('今、ほかの曲を調べています。終わってから、もう一度選んでください。'); if (cap) return toast('タブの音を取り込んでいます。先に「やめる」か「ここまでで測る」を押してください。'); busy = true; warm(); fail(''); stop(); $('pick').disabled = $('sample').disabled = $('tabOpen').disabled = $('tabGo').disabled = true; $('progress').hidden = false; $('pbar').style.width = '3%'; $('ptext').textContent = '曲を読み込んでいます'; let ok = false;
   try {
     let buf, blob; try { blob = await getBlob(); if (blob instanceof AudioBuffer) { buf = blob; blob = null; } else buf = await new OfflineAudioContext(2, 1, SR).decodeAudioData(await blob.arrayBuffer()); } catch (e) { fail('この曲を開けませんでした。ブラウザが対応していない形式か、長すぎる可能性があります。WAV か MP3 に変えて試してください。'); return; }
     if (buf.length < SR * 3) { fail('曲が短すぎます。3 秒以上の曲を選んでください。'); return; }
@@ -2599,9 +2605,9 @@ const Review = (() => {
     if (shown) sync(false); if (f) f(); if (leaving || !hashed()) return;
     if (safe(() => history.state.rv)) { leaving = true; setTimeout(() => { leaving = false; }, 1000); history.back(); } else safe(() => history.replaceState(null, '', location.pathname + location.search));
   }
-  // 取り込みや測定の様子は「聴きどころ」の側に出るので、感想の画面からも分かるように、切り替えの見出しに出す
+  // 取り込みの様子は「聴きどころ」の側に出るので、感想の画面からも分かるように、切り替えの見出しに出す。測定の棒は、どちらの画面でも切り替えの下に出る
   function state() {
-    const t = !$('tabRec').hidden ? '取り込み中' : !$('progress').hidden ? '調べています' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '曲の聴きどころ' + (t ? `<small>${t}</small>` : '');
+    const t = !$('tabRec').hidden ? '取り込み中' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '曲の聴きどころ' + (t ? `<small>${t}</small>` : '');
     if (shown && !$('err').hidden && $('err').textContent) toast($('err').textContent, '聴きどころへ', () => close(() => $('err').scrollIntoView({ block: 'center' })));
   }
   const watch = new MutationObserver(state); for (const id of ['tabRec', 'progress', 'err']) watch.observe($(id), { attributes: true, attributeFilter: ['hidden'], childList: id === 'err' });
