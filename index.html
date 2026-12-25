@@ -2470,17 +2470,21 @@ const Review = (() => {
     const against = both && (mid > 3) === (vocal > 3);        // 中音が前なのにボーカルは奥、またはその逆
     // 中音と同じ向きのときは「ボーカルも」でつなぐ。1 と 5 は言い方が具体的なので「は」のまま
     const voice = () => (both && !against && (vocal === 2 || vocal === 4) ? say("vocal_distance", "end").replace(/^(ボーカル|主役の音)は/, "$1も") : say("vocal_distance", "end"));
+    // ボーカルだけが短い文で残るときは、分離とつなぐ
+    const tie = has("separation") && has("vocal_distance") && !has("band_balance") && !has("mid_presence") && (story || has("space") === has("imaging"));
     if (story) {
       // 読み物風。つなぎが崩れないように、つなぐ相手を決めておく
       if (has("space") && has("imaging")) sentences.push(say("space", "mid") + say("imaging", "end").replace("位置は", "位置が"));
       else { join("space"); join("imaging"); }
       if (has("separation") && has("band_balance") && has("mid_presence")) { join("separation"); join("band_balance", "mid_presence"); }
+      else if (tie) join("separation", "vocal_distance");
       else join("separation", "band_balance", "mid_presence");
-      if (has("vocal_distance")) sentences.push((against ? "一方で、" : "") + voice());
+      if (has("vocal_distance") && !tie) sentences.push((against ? "一方で、" : "") + voice());
     } else {
-      if (has("space") && has("imaging")) { join("space", "imaging"); join("separation"); } else join("space", "imaging", "separation");
+      if (has("space") && has("imaging")) { join("space", "imaging"); if (!tie) join("separation"); } else if (!tie) join("space", "imaging", "separation");
+      if (tie) join("separation", "vocal_distance");
       if (both) { join("band_balance"); sentences.push(say("mid_presence", against ? "but" : "mid") + voice()); }
-      else join("band_balance", "mid_presence", "vocal_distance");
+      else if (!tie) join("band_balance", "mid_presence", "vocal_distance");
     }
     // 強弱と立ち上がり。片方だけが中央なら、同じ文の後ろに付ける
     const pair = ["dynamics", "transient"], one = neutrals.length === 1 && pair.includes(neutrals[0].id) && pair.find(has);
