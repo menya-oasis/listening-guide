@@ -1712,7 +1712,7 @@ const full = () => (now && now.full ? stop() : start({ id: S.cur, full: true }, 
 function stop() { au.pause(); now = null; $('bar').hidden = true; mark(); if ($('head')) $('head').hidden = true; }
 function loop() { if (now && now.sp && !au.seeking && (au.currentTime >= now.sp.b || au.currentTime < now.sp.a - .5)) au.currentTime = now.sp.a; }
 function tip() {                                              // 帯に出す言葉
-  const t = au.currentTime; if (now.sp) { const p = now.k === 'inst' ? { name: '楽器' } : now.k === 'quirk' ? { name: '曲のくせ' } : now.k === 'noise' ? { name: '余計な音' } : G.find((x) => x.k === now.k); return [`${p.name}：${now.sp.n}。${now.sp.t}`, `${mmss(t)}（${range(now.sp)} をくり返し中）`]; }
+  const t = au.currentTime; if (now.sp) { const p = now.k === 'inst' ? { name: '楽器' } : now.k === 'quirk' ? { name: '曲のくせ' } : G.find((x) => x.k === now.k); return [`${p.name}：${now.sp.n}。${now.sp.t}`, `${mmss(t)}（${range(now.sp)} をくり返し中）`]; }
   const all = G.filter((p) => !p.weak && !p.extra).flatMap((p) => p.spots.map((q) => ({ p, q }))), on = all.filter((e) => t >= e.q.a && t < e.q.b).sort((a, b) => b.q.a - a.q.a)[0], nx = all.filter((e) => e.q.a > t).sort((a, b) => a.q.a - b.q.a)[0];
   return [on ? `${on.p.name}：${on.q.n}。${on.q.t}` : '音楽の流れを、そのまま聴いてください。', `${mmss(t)}${nx ? `　次は ${mmss(nx.q.a)} の「${nx.p.name}」` : ''}`];
 }
@@ -2391,9 +2391,6 @@ const Review = (() => {
     }
   ];
 
-  // 余計な音は「どちら寄りか」ではないので、1〜5 にせず 2 択にする
-  const NOISE = { no: { name: "気にならなかった", prose: "雑音や音のザラつきは気にならなかった。" }, yes: { name: "気になった", prose: "静かな所の雑音か、大きい所の音のザラつきが気になった。" } };
-
   function getBalanceShape(ratings) {
     if (ratings.band_balance !== 3 || !ratings.mid_presence) return "";
     if (ratings.mid_presence < 3) return "ドンシャリ寄り";
@@ -2402,7 +2399,6 @@ const Review = (() => {
   }
 
   function buildReviewText(items, ratings, meta = {}) {
-    const extra = NOISE[meta.noise] ? NOISE[meta.noise].prose : "";
     const featured = [];
     const neutrals = [];
     // 帯域の形を書くときは、帯域バランスと中音の「3」はそちらに含まれるので重ねて書かない
@@ -2420,7 +2416,7 @@ const Review = (() => {
     }
 
     const comment = (meta.comment || "").trim();
-    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment && !extra) {
+    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment) {
       return "";
     }
 
@@ -2465,7 +2461,7 @@ const Review = (() => {
 
     // 本人の言葉を先頭に置き、自動の文章はその後に続ける（文末の句点だけ補う）
     const own = comment && !/[。．.！!？?…」）)♪]$/.test(comment) ? `${comment}。` : comment;
-    return [headerLines.join(" / "), own, sentences.join("") + extra].filter(Boolean).join("\n");
+    return [headerLines.join(" / "), own, sentences.join("")].filter(Boolean).join("\n");
   }
 
   function buildBulletMemo(items, ratings, meta = {}) {
@@ -2486,8 +2482,7 @@ const Review = (() => {
       lines.push(`- ${focusMark}${item.name}：${item.scaleText[val - 1]}（${val}/5）${weakMark}`);
     }
 
-    if (NOISE[meta.noise]) lines.push(`- 余計な音：${NOISE[meta.noise].name}`);
-    if (count === 0 && !comment && !NOISE[meta.noise]) {
+    if (count === 0 && !comment) {
       return "";
     }
     const shape = getBalanceShape(ratings);
@@ -2501,18 +2496,18 @@ const Review = (() => {
   const LINK = { space: 'space', imaging: 'pan', separation: 'dens', band_balance: 'band', mid_presence: 'band', vocal_distance: 'vox', dynamics: 'dyn', transient: 'fast' };
   const VOICELESS = [['声やギターなどの中音', 'ギターやピアノなどの中音'], ['楽器や声の位置', '楽器の位置'], ['ボーカル', '主役の音'], ['歌声', '主役の楽器'], ['演奏より', 'ほかの楽器より']];      // 歌のない曲で変える言葉
   const PLAIN = JSON.parse(VOICELESS.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(GUIDE_ITEMS))).map((it) => ({ ...it, relatedTerms: it.relatedTerms.filter((id) => id !== 'sibilance') }));
-  const blank = (gear) => ({ title: '', gear, own: '', noise: '', ratings: {} });
+  const blank = (gear) => ({ title: '', gear, own: '', ratings: {} });
   let R = { gear: '', mode: 'prose', by: {}, solo: false, free: blank('') }, open = '', cat = 'すべて', canSave = true;      // by: 曲の id → 感想。open: 開いている用語 '項目/用語'
 
   const str = (x) => (typeof x === 'string' ? x : '');
-  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || r.noise || Object.keys(r.ratings).length);
+  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || Object.keys(r.ratings).length);
   const solo = () => R.solo || !song();                      // 曲を読み込まずに書いているか。解析の結果は何も出さない
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
-      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), noise: NOISE[r.noise] ? r.noise : '', ratings: good(r.ratings) };
+      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), ratings: good(r.ratings) };
       const f = d.free && typeof d.free === 'object' ? d.free : {};
-      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), noise: NOISE[f.noise] ? f.noise : '', ratings: good(f.ratings) } };
+      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), ratings: good(f.ratings) } };
     } catch (e) { /* 読めないときは、白紙から始める */ }
   }
   function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
@@ -2522,7 +2517,7 @@ const Review = (() => {
     const s = song(); if (R.by[s.id]) return R.by[s.id];
     const k = Object.keys(R.by).find((id) => { const r = R.by[id]; return !S.songs.some((x) => x.id === id) && r.file === s.file && r.sample === !!s.sample && Math.abs(r.dur - s.m.dur) < .5; });
     if (k) { R.by[s.id] = R.by[k]; delete R.by[k]; put(); return R.by[s.id]; }
-    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', noise: '', ratings: {} };
+    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', ratings: {} };
   }
   function edit(fn) { const id = S.cur, r = get(); fn(r); if (r === R.free) return put(); if (used(r)) R.by[id] = r; else delete R.by[id]; put(); }
 
@@ -2542,20 +2537,6 @@ const Review = (() => {
       ${scaleHtml(it, n)}
       <div class="chips">${termBtns(it)}<button type="button" class="link" data-go="${p.k}">聴きどころの「${p.name}」を見る</button></div>${termBox(it)}</div>`;
   }
-  function noiseSpots() {
-    const m = song().m, q = m.faintSpot || (m.calm >= 5 && m.calmSpot) || (m.lra >= 6 && m.quietSpot), L = [];
-    if (q) L.push(sp(q, '静かな所', '「サー」という音が、演奏の裏で聞こえないかを確かめてください。')); if (m.loudSpot) L.push(sp(m.loudSpot, 'いちばん大きい所', '音がザラついたり、割れたりしないかを確かめてください。')); return L;
-  }
-  const noiseSeg = (r) => `<div class="seg" role="group" aria-label="余計な音">${Object.entries(NOISE).map(([k, x]) => `<button type="button" data-noise="${k}" aria-pressed="${r.noise === k}">${x.name}</button>`).join('')}</div>`, noiseHead = '<h3>余計な音</h3><p class="how">静かな所で「サー」という音が聞こえないか。大きい所で、音がザラついたり割れたりしないか。</p>';
-  const noiseTerm = () => { const t = open.split('/'); return `<div class="chips" style="margin-top:12px"><button type="button" class="chip" data-term="noise" aria-expanded="${open === 'noise/noise'}">余計な音とは</button></div>${t[0] === 'noise' ? termHtml(GLOSSARY_ITEMS.find((g) => g.id === t[1])) : ''}`; };
-  function noiseHtml(r) {
-    if (solo()) return `<div class="rv" data-rv="noise">${noiseHead}${noiseSeg(r)}${noiseTerm()}</div>`;
-    const can = urls.has(S.cur), spots = noiseSpots().map((x, i) => spotBtn('noise', i, x, can)).join(''), packed = Qk.some((x) => x.s === '音がぎっしり詰まっている');
-    return `<div class="rv" data-rv="noise">${noiseHead}
-      ${packed ? '<p class="sub">この曲は、大きい所がもともとザラついて聞こえやすい作りです。気になったら、別の曲でも確かめてください。</p>' : ''}${spots ? `<div class="spots">${spots}</div>` : ''}
-      ${noiseSeg(r)}
-      ${noiseTerm()}</div>`;
-  }
   function draw() {
     const s = song(); if (last !== S.cur) {                                      // 曲が替わったら、その曲の感想にする。曲なしで書いている途中なら、そのまま続ける
       last = S.cur;
@@ -2571,15 +2552,15 @@ const Review = (() => {
     $('rvLead').innerHTML = z ? '好きな曲を聴きながら、気になった項目だけ 1〜5 を押してください。<b>全部選ばなくても、</b>下に文章ができます。' : '曲を流しながら、気になった項目だけ 1〜5 を押してください。<b>「この曲の注目点」だけでも十分です。</b>下に文章ができます。';
     $('rvClear').textContent = z ? '新しく書く（今の内容を消す）' : '選択を消す';
     if ($('rvGear').value !== r.gear) $('rvGear').value = r.gear; if ($('rvOwn').value !== r.own) $('rvOwn').value = r.own;      // 書いている途中のカーソルを動かさない
-    const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'noise', 'term', 'go', 'play'].find((k) => f.dataset[k]);
-    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + noiseHtml(r); mark(); out();
+    const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'term', 'go', 'play'].find((k) => f.dataset[k]);
+    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join(''); mark(); out();
     if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]${key === 'play' && f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
   }
   function out() {
-    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, noise: r.noise, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
+    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
     o.value = (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
     $('rev').style.minHeight = $('rev').offsetHeight + 'px'; o.style.height = 'auto'; o.style.height = o.scrollHeight + 4 + 'px'; $('rev').style.minHeight = '';      // 測る間にページが縮んで、画面が飛ぶのを防ぐ
-    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.noise && !Object.keys(r.ratings).length;
+    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !Object.keys(r.ratings).length;
     $('rev').querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === R.mode)));
     $('rvSaved').textContent = canSave ? (solo() ? '書いている途中のものを、このブラウザの中に 1 つだけ保存します。どこにも送りません。' : '感想は、曲ごとにこのブラウザの中に保存します。どこにも送りません。') : 'このブラウザでは感想を保存できません。閉じる前にコピーしてください。';
   }
@@ -2624,17 +2605,15 @@ const Review = (() => {
   $('rvFind').oninput = terms;
   $('rvCopy').onclick = async () => toast(await copy($('rvOut').value) ? 'コピーしました。' : 'コピーできませんでした。');
   $('rvClear').onclick = () => {
-    if (solo()) { const old = R.free; R.free = blank(old.gear); put(); draw(); scrollTo(0, 0);
-      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own: f.own || old.own, noise: f.noise || old.noise, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
-    const id = S.cur, old = { ...get().ratings }, was = get().noise; edit((r) => { r.ratings = {}; r.noise = ''; }); draw();
-    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; r.noise = r.noise || was; }); draw(); }); };
+    if (solo()) { const old = R.free; R.free = { ...blank(old.gear), own_gear: old.own_gear }; put(); draw(); scrollTo(0, 0);
+      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own_gear: f.own_gear || old.own_gear, own: f.own || old.own, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
+    const id = S.cur, old = { ...get().ratings }; edit((r) => { r.ratings = {}; }); draw();
+    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; }); draw(); }); };
   $('rev').addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return; const d = t.dataset, box = t.closest('[data-rv]'), id = box && box.dataset.rv;
-    if (d.play === 'noise') { const i = +d.i, x = noiseSpots()[i]; return now && now.k === 'noise' && now.i === i ? stop() : start({ id: S.cur, k: 'noise', i, sp: x }, x.a); }
     if (d.play) return play(d.play, +d.i);
     if (d.n) { edit((r) => { if (r.ratings[id] === +d.n) delete r.ratings[id]; else r.ratings[id] = +d.n; }); return draw(); }
     if (d.solo) { R.solo = d.solo === '1'; put(); return draw(); }
-    if (d.noise) { edit((r) => { r.noise = r.noise === d.noise ? '' : d.noise; }); return draw(); }
     if (d.term) { const k = id + '/' + d.term; open = open === k ? '' : k; return draw(); }
     if ('again' in d) { const b = $('res').querySelector('[data-again]'); return b && b.click(); }
     if (d.go) return close(() => $('res').querySelector(`.pt[data-k=${d.go}]`).scrollIntoView());
