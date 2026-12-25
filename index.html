@@ -119,10 +119,10 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 10px 16px; z-index: 6; width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 14px; align-items: center; }
 .toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 36px; white-space: nowrap; }
 @media (min-width: 640px) { .pt .body { padding-left: 46px; } }
-/* 「聴きどころ」と「感想を書く」の切り替え */
+/* 「曲の聴きどころ」と「機材の感想を書く」の切り替え */
 .view { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border-bottom: 1px solid var(--line); }
-.view button { min-height: 52px; background: none; border: 0; border-bottom: 4px solid transparent; padding: 6px 8px 2px; font-weight: 700; color: var(--sub); } .view button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
-.view button:focus-visible { outline-offset: -4px; } .view small { font-size: 13px; font-weight: 500; margin-left: 8px; white-space: nowrap; } .view + section { border-top: 0; } @media (min-width: 800px) { .view { border-radius: 6px 6px 0 0; } }
+.view button { min-height: 52px; background: none; border: 0; border-bottom: 4px solid transparent; padding: 4px 4px 0; line-height: 1.3; font-weight: 700; color: var(--sub); } .view button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+.view button:focus-visible { outline-offset: -4px; } .view small { display: block; font-size: 13px; line-height: 1.2; font-weight: 500; white-space: nowrap; } .view + section { border-top: 0; } @media (min-width: 800px) { .view { border-radius: 6px 6px 0 0; } }
 .view:not([hidden]) ~ #res { scroll-margin-top: 52px; } .view:not([hidden]) ~ #res .pt { scroll-margin-top: 60px; }
 /* 感想 */
 .bar:not([hidden]) + .toast { bottom: calc(var(--bar, 84px) + 12px); }      /* 再生の帯が出ている間は、知らせをその上に出す */
@@ -137,12 +137,12 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
 </head>
 <body>
 <header class="top">
-  <p class="name">試聴ガイド推測ツール</p>
-  <h1>この曲は、どこを聴く？</h1>
-  <p class="lead">曲を読み込むと、空間・定位・帯域・ボーカルの距離など、試聴で注目する所を時間つきで教えます。</p>
+  <p class="name" id="topName">試聴ガイド推測ツール</p>
+  <h1 id="topH">この曲は、どこを聴く？</h1>
+  <p class="lead" id="topLead">曲を読み込むと、空間・定位・帯域・ボーカルの距離など、試聴で注目する所を時間つきで教えます。</p>
 </header>
 <main>
-  <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">聴きどころ</button><button type="button" data-view="1">感想を書く</button></nav>
+  <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">曲の聴きどころ</button><button type="button" data-view="1">機材の感想を書く</button></nav>
   <section id="s1" aria-label="曲を選ぶ">
     <div class="songs" id="songs" hidden></div>
     <div class="drop" id="drop">
@@ -152,7 +152,7 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
       <button type="button" class="btn" id="tabOpen" aria-expanded="false">YouTube などのタブの音を測る</button>
       <p class="sub" style="margin:0">曲のファイルがあれば、「曲を読み込む」のほうが早くて正確です。</p>
       <button type="button" class="link" id="sample" style="justify-self:start">サンプルの曲で試す</button>
-      <button type="button" class="link" id="rvSolo" style="justify-self:start">曲を読み込まずに、感想だけ書く</button>
+      <button type="button" class="link" id="rvSolo" style="justify-self:start">曲を読み込まずに、機材の感想だけ書く</button>
       <input type="file" id="file" accept="audio/*,.flac,.wav,.mp3,.m4a,.ogg,.opus,.aac" hidden>
     </div>
     <div class="note" id="home" hidden style="margin-top:20px">
@@ -191,8 +191,8 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
     <p class="err" id="err" role="alert" hidden></p>
   </section>
   <section id="res" aria-label="この曲の聴きどころ" hidden></section>
-  <section id="rev" aria-label="感想を書く" hidden>
-    <h2 id="rvTop" tabindex="-1" style="margin-bottom:4px">感想を書く</h2>
+  <section id="rev" aria-label="機材の感想を書く" hidden>
+    <h2 id="rvTop" tabindex="-1" style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">機材の感想を書く</h2>
     <div class="seg" id="rvWho" role="group" aria-label="何について書くか" style="margin:10px 0 14px"><button type="button" data-solo="0">読み込んだ曲</button><button type="button" data-solo="1">曲なしで書く</button></div>
     <p class="find" id="rvSong" style="overflow-wrap:anywhere"></p>
     <div id="rvAgain" hidden><p class="sub" style="margin:0">今は、時間を押しても曲を鳴らせません。</p><button type="button" class="link" data-again>もう一度、鳴らせるようにする</button></div>
@@ -847,7 +847,7 @@ function render() {
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
   h += `<fieldset class="kind"><legend>曲の種類（合わせると、説明の言葉が変わります）</legend><div class="seg">${KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${kindOf(s) === k}">${n}</button>`).join('')}</div></fieldset>`;
   h += can ? '<button type="button" class="btn main big" id="full">通して聴く（聴きどころを表示）</button>' : s.tab ? `<div class="note">${s.part ? `<p><b>曲の一部（${Math.round(s.m.dur)} 秒ぶん）だけを測りました。</b>曲の傾向はだいたい分かりますが、もっと目立つ所が、ほかにあるかもしれません。「強弱」と「小さい音」は、最後まで測ると変わることがあります。</p>` : ''}<p>${s.yt ? '時間のボタンを押すと、動画のその場面が開きます。' : '下の時間を見ながら、動画のその場面を再生して聴いてください。'}</p>${s.late ? '<p><b>取り込みを始めたとき、もう音が鳴っていました。</b>曲の頭が入っていないかもしれません。</p>' : ''}<label class="f">動画と時間がずれているとき：取り込みが始まったのは、動画の何秒の所ですか<input type="number" id="tabOff" min="0" max="36000" step="1" inputmode="numeric" value="${off}" style="max-width:120px"></label><p class="sub" style="margin:4px 0 0">たとえば 10 と入れると、下の時間がすべて 10 秒ずれて、動画と合います。</p></div>` : `<div class="note"><p>${spot1.has(s.id) ? `「${esc(s.file)}」の場所を覚えています。下のボタンを押すと、選び直さずに鳴らせます。許可を聞かれたら、許可してください。` : `曲は保存していないので、ここで鳴らすには「${esc(s.file)}」をもう一度読み込んでください。聴きどころは残っています。`}</p><button type="button" class="btn" data-again>${s.sample ? 'サンプルを鳴らせるようにする' : spot1.has(s.id) ? 'この曲を鳴らせるようにする' : '曲を読み込み直す'}</button></div>`;
-  h += '<p style="margin:10px 0 0"><button type="button" class="link" data-rev>聴いた感想を書く</button></p>';
+  h += '<p style="margin:10px 0 0"><button type="button" class="link" data-rev>この曲で、機材の感想を書く</button></p>';
   h += instHtml(s, can) + mapHtml(s, can) + '<p class="sub" style="margin:10px 0 18px">ヘッドホンやイヤホンは、左右を正しく着けてください。初めてなら「まずここ」の付いた所だけで十分です。灰色の枠は、機材による聞こえ方の違いの例です。どちらが良い・悪いではありません。</p>';
   h += G.filter((p) => !p.extra).map((p) => ptHtml(p, can)).join('') + moreHtml(can, open);
   h += `<div class="row" style="border-top:1px solid var(--line);padding:18px 0 0"><button type="button" class="btn" data-copy>聴きどころをコピー</button><button type="button" class="link" data-del>この曲を消す</button></div>`;
@@ -1805,14 +1805,15 @@ const Review = (() => {
   }
   // 画面の切り替え。ページは 1 つのままなので、曲は鳴り続ける。どちらを見ているかは shown だけで決める。
   // アドレスの #review は、端末の「戻る」で聴きどころへ戻るためのおまけ。プレビューの中など、書き換えられない所でも切り替えは動く
-  const HASH = '#review', NAME = document.title; let shown = false, last = S.cur, leaving = false, boot = true, was = true; const pos = [0, 0];      // pos: それぞれの画面で見ていた位置
+  const HASH = '#review', NAME = document.title, NAMED = $('topName').textContent, HEAD = $('topH').textContent; let shown = false, last = S.cur, leaving = false, boot = true, was = true; const pos = [0, 0];      // pos: それぞれの画面で見ていた位置
   const safe = (f) => { try { return f(); } catch (e) { return null; } }, hashed = () => location.hash === HASH, rest = (v) => safe(() => { history.scrollRestoration = v; });
   addEventListener('pageshow', () => setTimeout(() => rest('manual'))); addEventListener('pagehide', () => rest('auto'));      // 位置は pos で戻す。読み込み直したときだけ、ブラウザに任せる
   function sync(want = shown) {
     const s = song(), on = want, change = on !== shown; if (change) { pos[+shown] = scrollY; shown = on; }
-    $('rev').hidden = !on; for (const e of [document.querySelector('.top'), $('s1'), document.querySelector('.lic')]) e.hidden = on; $('res').hidden = !s || on;
+    $('rev').hidden = !on; for (const e of [$('topLead'), $('s1'), document.querySelector('.lic')]) e.hidden = on;
+    $('topName').textContent = on ? '試聴ガイド' : NAMED; $('topH').textContent = on ? 'この機材は、どう聴こえる？' : HEAD; $('res').hidden = !s || on;
     $('view').querySelectorAll('button').forEach((b) => { if (+b.dataset.view === +on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    if (change) { document.title = on ? '感想を書く｜試聴ガイド推測ツール' : NAME; if (on) out(); scrollTo(0, pos[+on]); }
+    if (change) { document.title = on ? 'この機材は、どう聴こえる？｜試聴ガイド' : NAME; if (on) out(); scrollTo(0, pos[+on]); }
   }
   function open_(own) { if (own && R.solo) { R.solo = false; pos[1] = 0; put(); draw(); } if (shown) return; sync(true); $('rvTop').focus({ preventScroll: true }); if (!leaving && !hashed()) { rest('manual'); safe(() => history.pushState({ rv: 1 }, '', HASH)); } }
   function close(f) {
@@ -1821,7 +1822,7 @@ const Review = (() => {
   }
   // 取り込みや測定の様子は「聴きどころ」の側に出るので、感想の画面からも分かるように、切り替えの見出しに出す
   function state() {
-    const t = !$('tabRec').hidden ? '取り込み中' : !$('progress').hidden ? '調べています' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '聴きどころ' + (t ? `<small>${t}</small>` : '');
+    const t = !$('tabRec').hidden ? '取り込み中' : !$('progress').hidden ? '調べています' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '曲の聴きどころ' + (t ? `<small>${t}</small>` : '');
     if (shown && !$('err').hidden && $('err').textContent) toast($('err').textContent, '聴きどころへ', () => close(() => $('err').scrollIntoView({ block: 'center' })));
   }
   const watch = new MutationObserver(state); for (const id of ['tabRec', 'progress', 'err']) watch.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
