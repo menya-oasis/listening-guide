@@ -977,7 +977,7 @@ a.chip { gap: 6px; }
     <label class="f" style="margin-top:22px">いちばん印象に残った音は？<textarea id="rvOwn" maxlength="1000" placeholder="例：サビのシンバルが、思ったより近くで鳴った"></textarea></label>
     <p class="sub" style="margin:4px 0 22px">ひとことで大丈夫です。レビューの最初に入ります。</p>
     <h3 style="margin-bottom:10px">レビュー</h3>
-    <div class="seg" role="group" aria-label="レビューの形" style="margin-bottom:10px"><button type="button" data-mode="prose">文章</button><button type="button" data-mode="bullet">箇条書き</button></div>
+    <div class="seg" role="group" aria-label="レビューの形" style="margin-bottom:10px"><button type="button" data-mode="prose">すっきり</button><button type="button" data-mode="story">読み物風</button><button type="button" data-mode="bullet">箇条書き</button></div>
     <textarea id="rvOut" readonly aria-label="できたレビュー"></textarea>
     <div class="row"><button type="button" class="btn main" id="rvCopy">レビューをコピー</button><button type="button" class="link" id="rvClear">選択を消す</button></div>
     <p class="sub" id="rvSaved" role="status" style="margin:8px 0 0"></p>
@@ -1925,10 +1925,16 @@ const Review = (() => {
       scaleText: ["かなり狭い・近い", "やや狭い・近い", "中間", "やや広い・遠い", "かなり広い・遠い"],
       relatedTerms: ["soundstage", "externalization", "depth", "hall"],
       phrases: {
-        1: { mid: "空間はかなり狭く近くで鳴り、", end: "空間はかなり狭く、近い位置で鳴る。" },
-        2: { mid: "空間は少し狭めで、", end: "空間は少し狭めに感じる。" },
-        4: { mid: "空間は少し広めで、", end: "空間は少し広めに感じる。" },
-        5: { mid: "空間はかなり広く奥行きがあり、", end: "空間はかなり広く、奥行きを感じる。" }
+        1: { mid: "空間はかなり狭く、", end: "空間はかなり狭い。" },
+        2: { mid: "空間は狭めで、", end: "空間は狭め。" },
+        4: { mid: "空間は広めで、", end: "空間は広め。" },
+        5: { mid: "空間はかなり広く、", end: "空間はかなり広い。" }
+      },
+      story: {
+        1: { mid: "かなり狭い空間の中で、", end: "空間はかなり狭く、音がすぐ近くに集まる。" },
+        2: { mid: "狭めの空間の中で、", end: "空間は狭めで、音が近くに集まる。" },
+        4: { mid: "広めの空間に、", end: "空間は広めで、音が外へ広がる。" },
+        5: { mid: "かなり広い空間に、", end: "空間はかなり広く、音が遠くまで広がる。" }
       }
     },
     {
@@ -1939,13 +1945,19 @@ const Review = (() => {
       leftLabel: "ふんわり",
       centerLabel: "中間",
       rightLabel: "しっかり",
-      scaleText: ["かなりふんわり", "ふんわりめ", "中間", "しっかりめ", "かなりしっかり"],
+      scaleText: ["とてもふんわり", "ふんわり", "中間", "しっかり", "ぴたりと定まる"],
       relatedTerms: ["imaging", "soundstage"],
       phrases: {
-        1: { mid: "定位はかなりふんわりしていて、", end: "定位はかなりふんわりしている。" },
-        2: { mid: "定位はふんわりめで、", end: "定位はふんわりめ。" },
-        4: { mid: "定位はしっかりめで、", end: "定位はしっかりめ。" },
-        5: { mid: "定位はかなりしっかりしていて、", end: "定位はかなりしっかりしている。" }
+        1: { mid: "定位はとてもふんわりしていて、", end: "定位はとてもふんわりしている。" },
+        2: { mid: "定位はふんわりしていて、", end: "定位はふんわりしている。" },
+        4: { mid: "定位はしっかりしていて、", end: "定位はしっかりしている。" },
+        5: { mid: "定位はぴたりと定まり、", end: "定位はぴたりと定まる。" }
+      },
+      story: {
+        1: { end: "音の位置はふんわり大きく広がる。" },
+        2: { end: "音の位置はふんわり広がる。" },
+        4: { end: "音の位置はしっかり定まる。" },
+        5: { end: "音の位置はぴたりと定まる。" }
       }
     },
     {
@@ -1956,12 +1968,18 @@ const Review = (() => {
       leftLabel: "まとまる",
       centerLabel: "中間",
       rightLabel: "分離する",
-      scaleText: ["まとまる・一体感", "ややまとまる", "中間", "やや分離する", "はっきり分離する"],
+      scaleText: ["一体になる", "まとまる", "中間", "分離する", "はっきり分離する"],
       relatedTerms: ["separation", "clear", "resolution", "masking"],
       phrases: {
-        1: { mid: "各音はまとまって一体感があり、", end: "各音はまとまって一体感がある。" },
-        2: { mid: "各音はややまとまって聴こえ、", end: "各音はややまとまって聴こえる。" },
-        4: { mid: "各音はやや分離して聴こえ、", end: "各音はやや分離して聴こえる。" },
+        1: { mid: "各音は一体になって聴こえ、", end: "各音は一体になって聴こえる。" },
+        2: { mid: "各音はまとまって聴こえ、", end: "各音はまとまって聴こえる。" },
+        4: { mid: "各音は分離して聴こえ、", end: "各音は分離して聴こえる。" },
+        5: { mid: "各音ははっきり分離して聴こえ、", end: "各音ははっきり分離して聴こえる。" }
+      },
+      story: {
+        1: { mid: "各音は一つに溶け合い、", end: "各音は一つに溶け合う。" },
+        2: { mid: "各音はまとまって聴こえ、", end: "各音はまとまって聴こえる。" },
+        4: { mid: "各音は分離して聴こえ、", end: "各音は分離して聴こえる。" },
         5: { mid: "各音ははっきり分離して聴こえ、", end: "各音ははっきり分離して聴こえる。" }
       }
     },
@@ -1976,10 +1994,18 @@ const Review = (() => {
       scaleText: ["かなり低音寄り", "やや低音寄り", "低音と高音が同じくらい", "やや高音寄り", "かなり高音寄り"],
       relatedTerms: ["band_balance", "bright_dark", "warm_cool", "low_freq", "high_freq"],
       phrases: {
-        1: { mid: "帯域バランスは低音が大きく前に出て、", end: "帯域バランスは低音が大きく前に出る。" },
-        2: { mid: "帯域バランスはやや低音寄りで、", end: "帯域バランスはやや低音寄り。" },
-        4: { mid: "帯域バランスはやや高音寄りで、", end: "帯域バランスはやや高音寄り。" },
-        5: { mid: "帯域バランスは高音が大きく前に出て、", end: "帯域バランスは高音が大きく前に出る。" }
+        1: { mid: "バランスはかなり低音寄りで、", end: "バランスはかなり低音寄り。" },
+        2: { mid: "バランスは低音寄りで、", end: "バランスは低音寄り。" },
+        3: { mid: "低音と高音は同じくらいで、", end: "低音と高音は同じくらい。" },
+        4: { mid: "バランスは高音寄りで、", end: "バランスは高音寄り。" },
+        5: { mid: "バランスはかなり高音寄りで、", end: "バランスはかなり高音寄り。" }
+      },
+      story: {
+        1: { mid: "低音が大きく張り出し、", end: "低音が大きく張り出す。" },
+        2: { mid: "低音が目立ち、", end: "低音が目立つ。" },
+        3: { mid: "低音と高音は同じくらいの強さで鳴り、", end: "低音と高音は同じくらいの強さで鳴る。" },
+        4: { mid: "高音が目立ち、", end: "高音が目立つ。" },
+        5: { mid: "高音が大きく張り出し、", end: "高音が大きく張り出す。" }
       }
     },
     {
@@ -1993,10 +2019,16 @@ const Review = (() => {
       scaleText: ["かなり控えめ", "やや控えめ", "中間", "やや前に出る", "かなり前に出る"],
       relatedTerms: ["mid_freq", "muddy", "body"],
       phrases: {
-        1: { mid: "中音はかなり控えめで、", end: "中音はかなり控えめに聴こえる。" },
-        2: { mid: "中音は少し控えめで、", end: "中音は少し控えめに聴こえる。" },
-        4: { mid: "中音は少し前に出て、", end: "中音は少し前に出る。" },
-        5: { mid: "中音はかなり前に出て、", end: "中音はかなり前に出る。" }
+        1: { mid: "中音はかなり控えめで、", end: "中音はかなり控えめ。", but: "中音はかなり控えめだが、" },
+        2: { mid: "中音は控えめで、", end: "中音は控えめ。", but: "中音は控えめだが、" },
+        4: { mid: "中音は前に出ていて、", end: "中音は前に出ている。", but: "中音は前に出ているが、" },
+        5: { mid: "中音は大きく前に出ていて、", end: "中音は大きく前に出ている。", but: "中音は大きく前に出ているが、" }
+      },
+      story: {
+        1: { end: "中音はかなり控えめに鳴る。" },
+        2: { end: "中音は控えめに鳴る。" },
+        4: { end: "中音は前に出てくる。" },
+        5: { end: "中音はぐっと前に出てくる。" }
       }
     },
     {
@@ -2010,10 +2042,16 @@ const Review = (() => {
       scaleText: ["耳元に近い", "やや近い", "中間", "やや引き気味", "演奏より奥"],
       relatedTerms: ["mid_freq", "sibilance", "depth"],
       phrases: {
-        1: { mid: "ボーカルは耳元に近い位置で鳴り、", end: "ボーカルは耳元に近い位置で鳴る。" },
-        2: { mid: "ボーカルはやや近い位置で鳴り、", end: "ボーカルはやや近い位置で鳴る。" },
-        4: { mid: "ボーカルはやや引き気味の位置で鳴り、", end: "ボーカルはやや引き気味の位置で鳴る。" },
-        5: { mid: "ボーカルは演奏より奥まった位置で鳴り、", end: "ボーカルは演奏より奥まった位置で鳴る。" }
+        1: { mid: "ボーカルは耳元で鳴り、", end: "ボーカルは耳元で鳴る。" },
+        2: { mid: "ボーカルは近めで、", end: "ボーカルは近め。" },
+        4: { mid: "ボーカルは引き気味で、", end: "ボーカルは引き気味。" },
+        5: { mid: "ボーカルは演奏より奥で鳴り、", end: "ボーカルは演奏より奥で鳴る。" }
+      },
+      story: {
+        1: { end: "ボーカルは耳元に届くほど近い。" },
+        2: { end: "ボーカルは近めの位置。" },
+        4: { end: "ボーカルは一歩引いた位置。" },
+        5: { end: "ボーカルは演奏より奥まった位置。" }
       }
     },
     {
@@ -2027,10 +2065,16 @@ const Review = (() => {
       scaleText: ["かなり均一・差が小さい", "やや差が控えめ", "中間", "やや差が大きい", "差がはっきり大きい"],
       relatedTerms: ["dynamics", "volume_match"],
       phrases: {
-        1: { mid: "音の強弱差は控えめで均一に鳴り、", end: "音の強弱差は控えめで均一に鳴る。" },
-        2: { mid: "強弱の差はやや控えめで、", end: "強弱の差はやや控えめに感じる。" },
-        4: { mid: "強弱の差はやや大きめで、", end: "強弱の差はやや大きめに出る。" },
-        5: { mid: "小さい音と大きい音の差がはっきり出て、", end: "小さい音と大きい音の差がはっきり出る。" }
+        1: { mid: "強弱の差はかなり小さく、", end: "強弱の差はかなり小さい。" },
+        2: { mid: "強弱の差は小さめで、", end: "強弱の差は小さめ。" },
+        4: { mid: "強弱の差は大きめで、", end: "強弱の差は大きめ。" },
+        5: { mid: "強弱の差はかなり大きく、", end: "強弱の差はかなり大きい。" }
+      },
+      story: {
+        1: { mid: "強弱の差はとても小さく、", end: "強弱の差はとても小さい。" },
+        2: { mid: "強弱の差は控えめで、", end: "強弱の差は控えめ。" },
+        4: { mid: "強弱の差は大きめに出て、", end: "強弱の差は大きめに出る。" },
+        5: { mid: "強弱の差ははっきり出て、", end: "強弱の差ははっきり出る。" }
       }
     },
     {
@@ -2044,10 +2088,16 @@ const Review = (() => {
       scaleText: ["ゆったり・余韻長め", "ややゆったりめ", "中間", "やや速め", "鋭くすぐ止まる"],
       relatedTerms: ["transient", "grain", "tight"],
       phrases: {
-        1: { mid: "音の立ち上がりはゆったりして余韻が長く、", end: "音の立ち上がりはゆったりしており、余韻が長め。" },
-        2: { mid: "立ち上がりは少しゆったりめで、", end: "立ち上がりは少しゆったりめ。" },
-        4: { mid: "立ち上がりは少し速めで、", end: "立ち上がりは少し速め。" },
-        5: { mid: "音の立ち上がりは鋭く余韻がすぐ止まり、", end: "音の立ち上がりは鋭く、余韻がすぐ止まる。" }
+        1: { mid: "立ち上がりはとてもゆったりしていて、", end: "立ち上がりはとてもゆったりしている。" },
+        2: { mid: "立ち上がりはゆったりめで、", end: "立ち上がりはゆったりめ。" },
+        4: { mid: "立ち上がりは速めで、", end: "立ち上がりは速め。" },
+        5: { mid: "立ち上がりはとても速く、", end: "立ち上がりはとても速い。" }
+      },
+      story: {
+        1: { mid: "立ち上がりはとてもゆったりしていて、", end: "立ち上がりはとてもゆったりしている。" },
+        2: { mid: "立ち上がりはゆったりしていて、", end: "立ち上がりはゆったりしている。" },
+        4: { mid: "立ち上がりは速く、", end: "立ち上がりは速い。" },
+        5: { mid: "立ち上がりはとても速く、", end: "立ち上がりはとても速い。" }
       }
     }
   ];
@@ -2402,61 +2452,47 @@ const Review = (() => {
   }
 
   function buildReviewText(items, ratings, meta = {}) {
-    const featured = [];
-    const neutrals = [];
     // 帯域の形を書くときは、帯域バランスと中音の「3」はそちらに含まれるので重ねて書かない
-    const shape = getBalanceShape(ratings);
-    const coveredByShape = shape ? ["band_balance", "mid_presence"] : [];
-
-    for (const item of items) {
-      const val = ratings[item.id];
-      if (!val) continue;
-      if (val === 3) {
-        if (!coveredByShape.includes(item.id)) neutrals.push(item.neutralSubject);
-      } else {
-        featured.push({ item, val });
-      }
-    }
+    const shape = getBalanceShape(ratings), story = meta.style === "story", by = Object.fromEntries(items.map((x) => [x.id, x]));
+    const has = (id) => !!ratings[id] && (ratings[id] !== 3 || (id === "band_balance" && !shape));
+    const say = (id, form) => by[id][story ? "story" : "phrases"][ratings[id]][form];
+    const neutrals = items.filter((x) => ratings[x.id] === 3 && !has(x.id) && !(shape && (x.id === "band_balance" || x.id === "mid_presence")));
 
     const comment = (meta.comment || "").trim();
-    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment && !PRICE[meta.price]) {
+    if (!items.some((x) => ratings[x.id]) && !comment && !PRICE[meta.price]) {
       return "";
     }
 
-    // 副詞は項目ごとに「やや」か「少し」で固定し、同じ評価は常に同じ強さの表現にする（機種どうしを比べるため）
-    // 中音とボーカルの向きが揃ったときだけ「ボーカルも」でつなぐ
-    const mid = ratings.mid_presence;
-    const vocal = ratings.vocal_distance;
-    const vocalFollowsMid = (mid < 3 && vocal > 3) || (mid > 3 && vocal < 3);
-    const resolvePhrase = (entry, position) => {
-      const text = entry.item.phrases[entry.val][position];
-      return entry.item.id === "vocal_distance" && vocalFollowsMid
-        ? text.replace(/^(ボーカル|主役の音)は/, "$1も")
-        : text;
-    };
-
-    // 特徴が出た項目を2項目ずつの自然な文にまとめる
+    // 「〜め」「〜気味」「〜寄り」だけで「少し」の意味になるので、2 と 4 に「やや・少し」は付けない。1 と 5 は「かなり」などで強める
     const sentences = [];
-    for (let i = 0; i < featured.length; i += 2) {
-      const first = featured[i];
-      const second = featured[i + 1];
-      if (second) {
-        sentences.push(resolvePhrase(first, "mid") + resolvePhrase(second, "end"));
-      } else {
-        sentences.push(resolvePhrase(first, "end"));
-      }
+    const join = (...ids) => { const L = ids.filter(has); if (L.length) sentences.push(L.map((id, i) => say(id, i < L.length - 1 ? "mid" : "end")).join("")); };
+    const mid = ratings.mid_presence, vocal = ratings.vocal_distance, both = has("mid_presence") && has("vocal_distance");
+    const against = both && (mid > 3) === (vocal > 3);        // 中音が前なのにボーカルは奥、またはその逆
+    // 中音と同じ向きのときは「ボーカルも」でつなぐ。1 と 5 は言い方が具体的なので「は」のまま
+    const voice = () => (both && !against && (vocal === 2 || vocal === 4) ? say("vocal_distance", "end").replace(/^(ボーカル|主役の音)は/, "$1も") : say("vocal_distance", "end"));
+    if (story) {
+      // 読み物風。つなぎが崩れないように、つなぐ相手を決めておく
+      if (has("space") && has("imaging")) sentences.push(say("space", "mid") + say("imaging", "end").replace("位置は", "位置が"));
+      else { join("space"); join("imaging"); }
+      if (has("separation") && has("band_balance") && has("mid_presence")) { join("separation"); join("band_balance", "mid_presence"); }
+      else join("separation", "band_balance", "mid_presence");
+      if (has("vocal_distance")) sentences.push((against ? "一方で、" : "") + voice());
+    } else {
+      if (has("space") && has("imaging")) { join("space", "imaging"); join("separation"); } else join("space", "imaging", "separation");
+      if (both) { join("band_balance"); sentences.push(say("mid_presence", against ? "but" : "mid") + voice()); }
+      else join("band_balance", "mid_presence", "vocal_distance");
+    }
+    // 強弱と立ち上がり。片方だけが中央なら、同じ文の後ろに付ける
+    const pair = ["dynamics", "transient"], one = neutrals.length === 1 && pair.includes(neutrals[0].id) && pair.find(has);
+    if (one) sentences.push(`${say(one, "mid")}${neutrals[0].neutralSubject}は標準的。`);
+    else {
+      join(...pair);
+      if (neutrals.length === 1) sentences.push(`${neutrals[0].neutralSubject}は標準的。`);
+      else if (neutrals.length === 2) sentences.push(`${neutrals[0].neutralSubject}と${neutrals[1].neutralSubject}は、どちらも標準的。`);
+      else if (neutrals.length > 2) sentences.push(`${neutrals.map((x) => x.neutralSubject).join("、")}は、いずれも標準的。`);
     }
 
-    // 中央（レベル3）の項目を最後に1文でまとめる
-    if (neutrals.length === 1) {
-      sentences.push(`${neutrals[0]}には目立った偏りはない。`);
-    } else if (neutrals.length === 2) {
-      sentences.push(`${neutrals[0]}と${neutrals[1]}には、どちらも目立った偏りはない。`);
-    } else if (neutrals.length >= 3) {
-      sentences.push(`${neutrals.join("・")}には、いずれも目立った偏りはない。`);
-    }
-
-    if (shape) sentences.push(`低音・中音・高音の全体の形は${shape}。`);
+    if (shape) sentences.push(story ? `全体としては${shape}のバランス。` : `全体のバランスは${shape}。`);
     if (PRICE[meta.price]) sentences.push(`この価格帯としては${PRICE[meta.price]}。`);
 
     const headerLines = [];
@@ -2512,7 +2548,7 @@ const Review = (() => {
       const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
       for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), price: PRICE[r.price] ? r.price : '', ratings: good(r.ratings) };
       const f = d.free && typeof d.free === 'object' ? d.free : {};
-      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), price: PRICE[f.price] ? f.price : '', ratings: good(f.ratings) } };
+      R = { gear: str(d.gear), mode: ['story', 'bullet'].includes(d.mode) ? d.mode : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), price: PRICE[f.price] ? f.price : '', ratings: good(f.ratings) } };
     } catch (e) { /* 読めないときは、白紙から始める */ }
   }
   function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
@@ -2564,7 +2600,7 @@ const Review = (() => {
     if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]${key === 'play' && f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
   }
   function out() {
-    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, price: r.price, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
+    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, price: r.price, style: R.mode, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
     o.value = (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
     $('rev').style.minHeight = $('rev').offsetHeight + 'px'; o.style.height = 'auto'; o.style.height = o.scrollHeight + 4 + 'px'; $('rev').style.minHeight = '';      // 測る間にページが縮んで、画面が飛ぶのを防ぐ
     $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.price && !Object.keys(r.ratings).length;
