@@ -1935,34 +1935,34 @@ const Review = (() => {
       id: "imaging",
       name: "定位",
       neutralSubject: "定位",
-      guide: "楽器や声の位置が一点に定まるか、面としてふわっと広がるか。",
-      leftLabel: "面で広がる",
+      guide: "楽器や声の位置を「ここ」と指させるか、ふんわり広がって聴こえるか。",
+      leftLabel: "ふんわり",
       centerLabel: "中間",
-      rightLabel: "点で定まる",
-      scaleText: ["大きく面で広がる", "やや面で広がる", "中間", "やや点で定まる", "一点に定まる"],
+      rightLabel: "しっかり",
+      scaleText: ["かなりふんわり", "ふんわりめ", "中間", "しっかりめ", "かなりしっかり"],
       relatedTerms: ["imaging", "soundstage"],
       phrases: {
-        1: { mid: "音の位置は面で大きく広がり、", end: "音の位置は面で大きく広がる。" },
-        2: { mid: "定位はやや面で広がり気味で、", end: "定位はやや面で広がり気味。" },
-        4: { mid: "定位はやや点で定まりやすく、", end: "定位はやや点で定まりやすい。" },
-        5: { mid: "音の位置は一点にきっちり定まり、", end: "音の位置は一点にきっちり定まる。" }
+        1: { mid: "定位はかなりふんわりしていて、", end: "定位はかなりふんわりしている。" },
+        2: { mid: "定位はふんわりめで、", end: "定位はふんわりめ。" },
+        4: { mid: "定位はしっかりめで、", end: "定位はしっかりめ。" },
+        5: { mid: "定位はかなりしっかりしていて、", end: "定位はかなりしっかりしている。" }
       }
     },
     {
       id: "separation",
       name: "分離",
       neutralSubject: "各音の分離",
-      guide: "音が重なった瞬間、混ざって聴こえるか離れて独立して聴こえるか。",
-      leftLabel: "まとまる・一体感",
+      guide: "音が重なった瞬間、ひとまとまりに聴こえるか、一つひとつ分離して聴こえるか。",
+      leftLabel: "まとまる",
       centerLabel: "中間",
-      rightLabel: "離れて独立",
-      scaleText: ["まとまる・一体感", "ややまとまり寄り", "中間", "やや離れて聴こえる", "はっきり独立"],
+      rightLabel: "分離する",
+      scaleText: ["まとまる・一体感", "ややまとまる", "中間", "やや分離する", "はっきり分離する"],
       relatedTerms: ["separation", "clear", "resolution", "masking"],
       phrases: {
         1: { mid: "各音はまとまって一体感があり、", end: "各音はまとまって一体感がある。" },
-        2: { mid: "各音は少しまとまり寄りで、", end: "各音は少しまとまって聴こえる。" },
-        4: { mid: "各音は少し離れて聴こえ、", end: "各音は少し離れて聴こえる。" },
-        5: { mid: "各音ははっきりと独立して聴こえ、", end: "各音ははっきりと独立して聴こえる。" }
+        2: { mid: "各音はややまとまって聴こえ、", end: "各音はややまとまって聴こえる。" },
+        4: { mid: "各音はやや分離して聴こえ、", end: "各音はやや分離して聴こえる。" },
+        5: { mid: "各音ははっきり分離して聴こえ、", end: "各音ははっきり分離して聴こえる。" }
       }
     },
     {
@@ -2072,10 +2072,10 @@ const Review = (() => {
       short: "楽器や声の位置と輪郭の定まり方。",
       where: { label: "聞く場所", text: "ボーカル・スネア・ギターが同時に鳴る場面。目を閉じて聴く。" },
       signs: [
-        { label: "点で定まるサイン", text: "声やスネアの位置を、指でさせる。" },
-        { label: "面で広がるサイン", text: "だいたいの方向は分かるが、一点にはしぼれない。" }
+        { label: "しっかり定まるサイン", text: "声やスネアの位置を、指でさせる。" },
+        { label: "ふんわり広がるサイン", text: "だいたいの方向は分かるが、一点にはしぼれない。" }
       ],
-      diff: "「音場」が広くても定位が面で広がる機材はあり、逆に音場が狭くても定位が点で定まる機材もある。"
+      diff: "「音場」が広くても定位がふんわりした機材はあり、逆に音場が狭くても定位がしっかりした機材もある。"
     },
     {
       id: "externalization",
@@ -2108,7 +2108,7 @@ const Review = (() => {
       short: "複数の音が同時に鳴ったときの離れ具合。",
       where: { label: "聞く場所", text: "サビなど、音数が増えるところ。" },
       signs: [
-        { label: "独立寄りのサイン", text: "ベースだけを最後まで追える。" },
+        { label: "分離寄りのサイン", text: "ベースだけを最後まで追える。" },
         { label: "まとまり寄りのサイン", text: "演奏が一つのかたまりで届く。" }
       ],
       diff: "「一体感（まとまり）」の反対側にある傾向。分離が高いほど分析的に、低いほど塊として聴こえやすい。"
@@ -2391,6 +2391,9 @@ const Review = (() => {
     }
   ];
 
+  // おまけ。ここだけは良し悪しの評価なので、選んだ人の文章にだけ入れる。最初は「入れない」
+  const PRICE = { good: "優秀", fair: "標準的", poor: "物足りない" };
+
   function getBalanceShape(ratings) {
     if (ratings.band_balance !== 3 || !ratings.mid_presence) return "";
     if (ratings.mid_presence < 3) return "ドンシャリ寄り";
@@ -2416,7 +2419,7 @@ const Review = (() => {
     }
 
     const comment = (meta.comment || "").trim();
-    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment) {
+    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment && !PRICE[meta.price]) {
       return "";
     }
 
@@ -2454,6 +2457,7 @@ const Review = (() => {
     }
 
     if (shape) sentences.push(`低音・中音・高音の全体の形は${shape}。`);
+    if (PRICE[meta.price]) sentences.push(`この価格帯としては${PRICE[meta.price]}。`);
 
     const headerLines = [];
     if (meta.gear) headerLines.push(`【機材】${meta.gear}`);
@@ -2482,11 +2486,12 @@ const Review = (() => {
       lines.push(`- ${focusMark}${item.name}：${item.scaleText[val - 1]}（${val}/5）${weakMark}`);
     }
 
-    if (count === 0 && !comment) {
+    if (count === 0 && !comment && !PRICE[meta.price]) {
       return "";
     }
     const shape = getBalanceShape(ratings);
     if (shape) lines.push(`- 帯域の形：${shape}`);
+    if (PRICE[meta.price]) lines.push(`- 価格帯での評価：${PRICE[meta.price]}`);
     if (lines.some((x) => x.startsWith("- ★"))) lines.push("", "★：この曲の注目点");
     return lines.join("\n");
   }
@@ -2496,18 +2501,18 @@ const Review = (() => {
   const LINK = { space: 'space', imaging: 'pan', separation: 'dens', band_balance: 'band', mid_presence: 'band', vocal_distance: 'vox', dynamics: 'dyn', transient: 'fast' };
   const VOICELESS = [['声やギターなどの中音', 'ギターやピアノなどの中音'], ['楽器や声の位置', '楽器の位置'], ['ボーカル', '主役の音'], ['歌声', '主役の楽器'], ['演奏より', 'ほかの楽器より']];      // 歌のない曲で変える言葉
   const PLAIN = JSON.parse(VOICELESS.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(GUIDE_ITEMS))).map((it) => ({ ...it, relatedTerms: it.relatedTerms.filter((id) => id !== 'sibilance') }));
-  const blank = (gear) => ({ title: '', gear, own: '', ratings: {} });
+  const blank = (gear) => ({ title: '', gear, own: '', price: '', ratings: {} });
   let R = { gear: '', mode: 'prose', by: {}, solo: false, free: blank('') }, open = '', cat = 'すべて', canSave = true;      // by: 曲の id → 感想。open: 開いている用語 '項目/用語'
 
   const str = (x) => (typeof x === 'string' ? x : '');
-  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || Object.keys(r.ratings).length);
+  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || r.price || Object.keys(r.ratings).length);
   const solo = () => R.solo || !song();                      // 曲を読み込まずに書いているか。解析の結果は何も出さない
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
-      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), ratings: good(r.ratings) };
+      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), price: PRICE[r.price] ? r.price : '', ratings: good(r.ratings) };
       const f = d.free && typeof d.free === 'object' ? d.free : {};
-      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), ratings: good(f.ratings) } };
+      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), price: PRICE[f.price] ? f.price : '', ratings: good(f.ratings) } };
     } catch (e) { /* 読めないときは、白紙から始める */ }
   }
   function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
@@ -2517,7 +2522,7 @@ const Review = (() => {
     const s = song(); if (R.by[s.id]) return R.by[s.id];
     const k = Object.keys(R.by).find((id) => { const r = R.by[id]; return !S.songs.some((x) => x.id === id) && r.file === s.file && r.sample === !!s.sample && Math.abs(r.dur - s.m.dur) < .5; });
     if (k) { R.by[s.id] = R.by[k]; delete R.by[k]; put(); return R.by[s.id]; }
-    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', ratings: {} };
+    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', price: '', ratings: {} };
   }
   function edit(fn) { const id = S.cur, r = get(); fn(r); if (r === R.free) return put(); if (used(r)) R.by[id] = r; else delete R.by[id]; put(); }
 
@@ -2537,6 +2542,8 @@ const Review = (() => {
       ${scaleHtml(it, n)}
       <div class="chips">${termBtns(it)}<button type="button" class="link" data-go="${p.k}">聴きどころの「${p.name}」を見る</button></div>${termBox(it)}</div>`;
   }
+  const priceHtml = (r) => `<div class="rv" data-rv="price"><h3>価格帯での評価<span class="dim">おまけ</span></h3><p class="how">ここだけは、良い・悪いの評価です。「入れない」のままなら、文章には出ません。</p>
+      <div class="seg" role="group" aria-label="価格帯での評価">${[['', '入れない'], ...Object.entries(PRICE)].map(([k, n]) => `<button type="button" data-price="${k}" aria-pressed="${r.price === k}">${n}</button>`).join('')}</div></div>`;
   function draw() {
     const s = song(); if (last !== S.cur) {                                      // 曲が替わったら、その曲の感想にする。曲なしで書いている途中なら、そのまま続ける
       last = S.cur;
@@ -2552,15 +2559,15 @@ const Review = (() => {
     $('rvLead').innerHTML = z ? '好きな曲を聴きながら、気になった項目だけ 1〜5 を押してください。<b>全部選ばなくても、</b>下に文章ができます。' : '曲を流しながら、気になった項目だけ 1〜5 を押してください。<b>「この曲の注目点」だけでも十分です。</b>下に文章ができます。';
     $('rvClear').textContent = z ? '新しく書く（今の内容を消す）' : '選択を消す';
     if ($('rvGear').value !== r.gear) $('rvGear').value = r.gear; if ($('rvOwn').value !== r.own) $('rvOwn').value = r.own;      // 書いている途中のカーソルを動かさない
-    const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'term', 'go', 'play'].find((k) => f.dataset[k]);
-    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join(''); mark(); out();
+    const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'term', 'go', 'play', 'price'].find((k) => f.dataset[k] || (k === 'price' && k in f.dataset));
+    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + priceHtml(r); mark(); out();
     if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]${key === 'play' && f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
   }
   function out() {
-    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
+    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, price: r.price, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
     o.value = (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
     $('rev').style.minHeight = $('rev').offsetHeight + 'px'; o.style.height = 'auto'; o.style.height = o.scrollHeight + 4 + 'px'; $('rev').style.minHeight = '';      // 測る間にページが縮んで、画面が飛ぶのを防ぐ
-    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !Object.keys(r.ratings).length;
+    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.price && !Object.keys(r.ratings).length;
     $('rev').querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === R.mode)));
     $('rvSaved').textContent = canSave ? (solo() ? '書いている途中のものを、このブラウザの中に 1 つだけ保存します。どこにも送りません。' : '感想は、曲ごとにこのブラウザの中に保存します。どこにも送りません。') : 'このブラウザでは感想を保存できません。閉じる前にコピーしてください。';
   }
@@ -2606,14 +2613,15 @@ const Review = (() => {
   $('rvCopy').onclick = async () => toast(await copy($('rvOut').value) ? 'コピーしました。' : 'コピーできませんでした。');
   $('rvClear').onclick = () => {
     if (solo()) { const old = R.free; R.free = { ...blank(old.gear), own_gear: old.own_gear }; put(); draw(); scrollTo(0, 0);
-      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own_gear: f.own_gear || old.own_gear, own: f.own || old.own, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
-    const id = S.cur, old = { ...get().ratings }; edit((r) => { r.ratings = {}; }); draw();
-    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; }); draw(); }); };
+      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own_gear: f.own_gear || old.own_gear, own: f.own || old.own, price: f.price || old.price, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
+    const id = S.cur, old = { ...get().ratings }, was = get().price; edit((r) => { r.ratings = {}; r.price = ''; }); draw();
+    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; r.price = r.price || was; }); draw(); }); };
   $('rev').addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return; const d = t.dataset, box = t.closest('[data-rv]'), id = box && box.dataset.rv;
     if (d.play) return play(d.play, +d.i);
     if (d.n) { edit((r) => { if (r.ratings[id] === +d.n) delete r.ratings[id]; else r.ratings[id] = +d.n; }); return draw(); }
     if (d.solo) { R.solo = d.solo === '1'; put(); return draw(); }
+    if ('price' in d) { edit((r) => { r.price = d.price; }); return draw(); }
     if (d.term) { const k = id + '/' + d.term; open = open === k ? '' : k; return draw(); }
     if ('again' in d) { const b = $('res').querySelector('[data-again]'); return b && b.click(); }
     if (d.go) return close(() => $('res').querySelector(`.pt[data-k=${d.go}]`).scrollIntoView());
