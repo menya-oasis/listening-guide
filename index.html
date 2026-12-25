@@ -119,6 +119,20 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 10px 16px; z-index: 6; width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 14px; align-items: center; }
 .toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 36px; white-space: nowrap; }
 @media (min-width: 640px) { .pt .body { padding-left: 46px; } }
+/* 「聴きどころ」と「感想を書く」の切り替え */
+.view { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.view button { min-height: 52px; background: none; border: 0; border-bottom: 4px solid transparent; padding: 6px 8px 2px; font-weight: 700; color: var(--sub); } .view button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+.view button:focus-visible { outline-offset: -4px; } .view small { font-size: 13px; font-weight: 500; margin-left: 8px; white-space: nowrap; } .view + section { border-top: 0; } @media (min-width: 800px) { .view { border-radius: 6px 6px 0 0; } }
+.view:not([hidden]) ~ #res { scroll-margin-top: 52px; } .view:not([hidden]) ~ #res .pt { scroll-margin-top: 60px; }
+/* 感想 */
+.bar:not([hidden]) + .toast { bottom: calc(var(--bar, 84px) + 12px); }      /* 再生の帯が出ている間は、知らせをその上に出す */
+.rv { padding: 22px 0; border-top: 1px solid var(--line); } .rv h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; } .rv .how { margin: 4px 0 12px; } #rvItems { margin-top: 22px; border-bottom: 1px solid var(--line); }
+.hot { font-size: 14px; font-weight: 700; border-radius: 4px; padding: 0 8px; line-height: 1.8; background: var(--mark); color: var(--mark-ink); } .dim { font-size: 14px; font-weight: 700; border-radius: 4px; padding: 0 8px; line-height: 1.8; background: var(--soft); color: var(--sub); }
+.ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; font-size: 14px; line-height: 1.45; margin-bottom: 6px; } .ends span:nth-child(2) { color: var(--sub); } .ends span:last-child { text-align: right; }
+.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .five button { min-height: 48px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; font-weight: 700; font-size: 17px; } .five button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.rv .now { margin: 6px 0 12px; font-size: 15px; } .rv .chips { margin: 0; } .term { background: var(--soft); border-radius: 6px; padding: 12px 14px; margin: 10px 0 0; font-size: 15px; } .term h4 { margin: 0 0 6px; font-size: 16px; } .term dl { margin: 0; } .term dt { font-weight: 700; } .term dd { margin: 0 0 6px; }
+@media (min-width: 640px) { .term dl { display: grid; grid-template-columns: 11.5em 1fr; gap: 4px 12px; } .term dd { margin: 0; } }
+#rvOut { background: var(--soft); margin-bottom: 12px; } #rvTerms { border-top: 1px solid var(--line); margin-top: 18px; } #rvTips { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 14px 0 18px; }
 </style>
 </head>
 <body>
@@ -128,14 +142,17 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
   <p class="lead">曲を読み込むと、空間・定位・帯域・ボーカルの距離など、試聴で注目する所を時間つきで教えます。</p>
 </header>
 <main>
+  <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">聴きどころ</button><button type="button" data-view="1">感想を書く</button></nav>
   <section id="s1" aria-label="曲を選ぶ">
     <div class="songs" id="songs" hidden></div>
     <div class="drop" id="drop">
       <button type="button" class="btn main" id="pick">曲を読み込む</button>
-      <p class="sub" id="about">WAV、FLAC、MP3、M4A、OGG など。調べるのはこの端末の中だけで、曲はどこにも送らず、コピーも残しません。</p>
+      <p class="sub" id="about">WAV、FLAC、MP3、M4A、OGG など。調べるのはこの端末の中だけで、曲はどこにも送りません。</p>
+      <label class="ck" id="keepBox" style="margin:0"><input type="checkbox" id="keepOn"><span>読み込んだ曲を、この端末に残す<small id="keepText"></small></span></label>
       <button type="button" class="btn" id="tabOpen" aria-expanded="false">YouTube などのタブの音を測る</button>
       <p class="sub" style="margin:0">曲のファイルがあれば、「曲を読み込む」のほうが早くて正確です。</p>
       <button type="button" class="link" id="sample" style="justify-self:start">サンプルの曲で試す</button>
+      <button type="button" class="link" id="rvSolo" style="justify-self:start">曲を読み込まずに、感想だけ書く</button>
       <input type="file" id="file" accept="audio/*,.flac,.wav,.mp3,.m4a,.ogg,.opus,.aac" hidden>
     </div>
     <div class="note" id="home" hidden style="margin-top:20px">
@@ -174,6 +191,36 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
     <p class="err" id="err" role="alert" hidden></p>
   </section>
   <section id="res" aria-label="この曲の聴きどころ" hidden></section>
+  <section id="rev" aria-label="感想を書く" hidden>
+    <h2 id="rvTop" tabindex="-1" style="margin-bottom:4px">感想を書く</h2>
+    <div class="seg" id="rvWho" role="group" aria-label="何について書くか" style="margin:10px 0 14px"><button type="button" data-solo="0">読み込んだ曲</button><button type="button" data-solo="1">曲なしで書く</button></div>
+    <p class="find" id="rvSong" style="overflow-wrap:anywhere"></p>
+    <div id="rvAgain" hidden><p class="sub" style="margin:0">今は、時間を押しても曲を鳴らせません。</p><button type="button" class="link" data-again>もう一度、鳴らせるようにする</button></div>
+    <p id="rvLead"></p>
+    <p class="sub">1〜5 は「どちら寄りか」で、点数ではありません。</p>
+    <details id="rvTips"><summary>機材を聴き比べるコツ</summary><ul class="list" style="margin:0 0 12px">
+      <li><b>同じ曲の、同じ所で比べます。</b>読み込んだ曲なら、下の時間を押すと、その場所をくり返し鳴らせます。</li>
+      <li><b>声やメロディの大きさをそろえます。</b>少し大きいだけでも、良い音に感じやすくなります。EQ や音質の補正は切ってください。</li>
+      <li><b>1 回に聴くのは、長くても 15〜20 秒。</b>それより長いと、前の音を忘れてしまいます。</li>
+      <li><b>A → B → A → B と、2 回ずつ聴きます。</b>1 回目の印象が、2 回目も同じかを確かめてください。</li>
+      <li><b>15〜20 分続けたら、同じくらい耳を休めます。</b></li>
+      <li><b>夢中になる曲や、退屈な曲は避けます。</b>音の違いに気持ちが向きにくくなります。</li>
+    </ul><p class="sub">長さ、順番、休み方、曲の選び方は、国際電気通信連合（ITU）の勧告 BS.1284-2 を参考に、ヘッドホンやイヤホンの試聴向けにまとめ直したものです。</p></details>
+    <label class="f" id="rvTitleBox" style="margin-top:16px">曲名（書かなくてもかまいません）<input type="text" id="rvTitle" maxlength="120" autocomplete="off"></label>
+    <label class="f" style="margin-top:16px">機種名（書かなくてもかまいません）<input type="text" id="rvGear" maxlength="80" autocomplete="off"></label>
+    <div id="rvItems"></div>
+    <label class="f" style="margin-top:22px">いちばん印象に残った音は？<textarea id="rvOwn" maxlength="1000" placeholder="例：サビのシンバルが、思ったより近くで鳴った"></textarea></label>
+    <p class="sub" style="margin:4px 0 22px">ひとことで大丈夫です。レビューの最初に入ります。</p>
+    <h3 style="margin-bottom:10px">レビュー</h3>
+    <div class="seg" role="group" aria-label="レビューの形" style="margin-bottom:10px"><button type="button" data-mode="prose">文章</button><button type="button" data-mode="bullet">箇条書き</button></div>
+    <textarea id="rvOut" readonly aria-label="できたレビュー"></textarea>
+    <div class="row"><button type="button" class="btn main" id="rvCopy">レビューをコピー</button><button type="button" class="link" id="rvClear">選択を消す</button></div>
+    <p class="sub" id="rvSaved" role="status" style="margin:8px 0 0"></p>
+    <details id="rvTerms"><summary>用語集（28 語）</summary>
+      <label class="f">言葉を探す<input type="text" inputmode="search" autocomplete="off" id="rvFind" placeholder="例：定位、ウォーム、こもり"></label>
+      <div class="chips" id="rvCats" style="margin:12px 0"></div><div id="rvList"></div>
+    </details>
+  </section>
   <details class="lic"><summary>使っているモデルとライセンス</summary><p class="sub">楽器の推測に、Google（The TensorFlow Authors）が公開している YAMNet を使っています。学習ずみの重みを取り出し、このツール用に作った計算部で動くように形を変えています。YAMNet は Apache License 2.0 で公開されています。</p><pre lang="en">                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -793,13 +840,14 @@ let G = [], Qk = [];                                                   // 今の
 
 /* ---------- 画面 ---------- */
 function render() {
-  const s = song(); off = s && s.off || 0; G = s ? guide(s.m, kindOf(s)) : []; Qk = s ? quirks(s.m, kindOf(s)) : [];
+  const s = song(); off = s && s.off || 0; G = s ? guide(s.m, kindOf(s)) : []; Qk = s ? quirks(s.m, kindOf(s)) : []; Keep.look(); Review.draw();
   $('songs').hidden = S.songs.length < 2; $('songs').innerHTML = S.songs.map((x) => `<button type="button" data-song="${x.id}" aria-pressed="${x.id === S.cur}">${esc(x.title)}</button>`).join('');
-  $('pick').textContent = s ? '別の曲を読み込む' : '曲を読み込む'; $('res').hidden = !s; $('sample').hidden = $('about').hidden = !!s; if (!s) return;
+  $('pick').textContent = s ? '別の曲を読み込む' : '曲を読み込む'; $('res').hidden = !s || Review.shown(); $('sample').hidden = $('about').hidden = !!s; if (!s) return;
   const can = urls.has(s.id), open = $('more') && $('more').open; let h = `<h2 style="overflow-wrap:anywhere">${esc(s.title)}</h2><p class="sum">${summary(s.m, kindOf(s))}</p>${quick()}`;
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
   h += `<fieldset class="kind"><legend>曲の種類（合わせると、説明の言葉が変わります）</legend><div class="seg">${KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${kindOf(s) === k}">${n}</button>`).join('')}</div></fieldset>`;
   h += can ? '<button type="button" class="btn main big" id="full">通して聴く（聴きどころを表示）</button>' : s.tab ? `<div class="note">${s.part ? `<p><b>曲の一部（${Math.round(s.m.dur)} 秒ぶん）だけを測りました。</b>曲の傾向はだいたい分かりますが、もっと目立つ所が、ほかにあるかもしれません。「強弱」と「小さい音」は、最後まで測ると変わることがあります。</p>` : ''}<p>${s.yt ? '時間のボタンを押すと、動画のその場面が開きます。' : '下の時間を見ながら、動画のその場面を再生して聴いてください。'}</p>${s.late ? '<p><b>取り込みを始めたとき、もう音が鳴っていました。</b>曲の頭が入っていないかもしれません。</p>' : ''}<label class="f">動画と時間がずれているとき：取り込みが始まったのは、動画の何秒の所ですか<input type="number" id="tabOff" min="0" max="36000" step="1" inputmode="numeric" value="${off}" style="max-width:120px"></label><p class="sub" style="margin:4px 0 0">たとえば 10 と入れると、下の時間がすべて 10 秒ずれて、動画と合います。</p></div>` : `<div class="note"><p>${spot1.has(s.id) ? `「${esc(s.file)}」の場所を覚えています。下のボタンを押すと、選び直さずに鳴らせます。許可を聞かれたら、許可してください。` : `曲は保存していないので、ここで鳴らすには「${esc(s.file)}」をもう一度読み込んでください。聴きどころは残っています。`}</p><button type="button" class="btn" data-again>${s.sample ? 'サンプルを鳴らせるようにする' : spot1.has(s.id) ? 'この曲を鳴らせるようにする' : '曲を読み込み直す'}</button></div>`;
+  h += '<p style="margin:10px 0 0"><button type="button" class="link" data-rev>聴いた感想を書く</button></p>';
   h += instHtml(s, can) + mapHtml(s, can) + '<p class="sub" style="margin:10px 0 18px">ヘッドホンやイヤホンは、左右を正しく着けてください。初めてなら「まずここ」の付いた所だけで十分です。灰色の枠は、機材による聞こえ方の違いの例です。どちらが良い・悪いではありません。</p>';
   h += G.filter((p) => !p.extra).map((p) => ptHtml(p, can)).join('') + moreHtml(can, open);
   h += `<div class="row" style="border-top:1px solid var(--line);padding:18px 0 0"><button type="button" class="btn" data-copy>聴きどころをコピー</button><button type="button" class="link" data-del>この曲を消す</button></div>`;
@@ -898,7 +946,7 @@ const full = () => (now && now.full ? stop() : start({ id: S.cur, full: true }, 
 function stop() { au.pause(); now = null; $('bar').hidden = true; mark(); if ($('head')) $('head').hidden = true; }
 function loop() { if (now && now.sp && !au.seeking && (au.currentTime >= now.sp.b || au.currentTime < now.sp.a - .5)) au.currentTime = now.sp.a; }
 function tip() {                                              // 帯に出す言葉
-  const t = au.currentTime; if (now.sp) { const p = now.k === 'inst' ? { name: '楽器' } : now.k === 'quirk' ? { name: '曲のくせ' } : G.find((x) => x.k === now.k); return [`${p.name}：${now.sp.n}。${now.sp.t}`, `${mmss(t)}（${range(now.sp)} をくり返し中）`]; }
+  const t = au.currentTime; if (now.sp) { const p = now.k === 'inst' ? { name: '楽器' } : now.k === 'quirk' ? { name: '曲のくせ' } : now.k === 'noise' ? { name: '余計な音' } : G.find((x) => x.k === now.k); return [`${p.name}：${now.sp.n}。${now.sp.t}`, `${mmss(t)}（${range(now.sp)} をくり返し中）`]; }
   const all = G.filter((p) => !p.weak && !p.extra).flatMap((p) => p.spots.map((q) => ({ p, q }))), on = all.filter((e) => t >= e.q.a && t < e.q.b).sort((a, b) => b.q.a - a.q.a)[0], nx = all.filter((e) => e.q.a > t).sort((a, b) => a.q.a - b.q.a)[0];
   return [on ? `${on.p.name}：${on.q.n}。${on.q.t}` : '音楽の流れを、そのまま聴いてください。', `${mmss(t)}${nx ? `　次は ${mmss(nx.q.a)} の「${nx.p.name}」` : ''}`];
 }
@@ -1015,7 +1063,8 @@ $('pick').onclick = () => { warm(); pickFile(); }; $('sample').onclick = openSam
 $('tabOpen').onclick = () => { const o = $('tab').hidden; $('tab').hidden = !o && !cap; $('tabOpen').setAttribute('aria-expanded', String(!$('tab').hidden)); $('tabNo').hidden = tabCan(); if (!cap) $('tabReady').hidden = !tabCan(); };
 $('tabGo').onclick = () => { if ($('tabUrl').value.trim() && !ytId($('tabUrl').value)) return fail('YouTube のリンクを読み取れませんでした。動画のリンクを貼り直すか、空にしてください。'); tabStart(); };
 $('res').addEventListener('change', (e) => { if (e.target.id !== 'tabOff') return; const s = song(); s.off = clamp(Math.round(+e.target.value) || 0, 0, 36000); save(); render(); toast('時間を直しました。'); });
-$('tabEnd').onclick = () => { if (cap) { cap.part = cap.n - cap.last < cap.sr; tabFinish(cap); } };      // まだ鳴っている途中で止めたら「一部」とする $('tabStop').onclick = () => { if (cap) { tabClose(cap); tabView(false); toast('取り込みをやめました。'); } };
+$('tabEnd').onclick = () => { if (cap) { cap.part = cap.n - cap.last < cap.sr; tabFinish(cap); } };      // まだ鳴っている途中で止めたら「一部」とする
+$('tabStop').onclick = () => { if (cap) { tabClose(cap); tabView(false); toast('取り込みをやめました。'); } };
 $('file').onchange = (e) => { openFile(e.target.files[0]); e.target.value = ''; };
 for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('on'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('on'); });
@@ -1025,10 +1074,793 @@ $('res').addEventListener('click', async (e) => {
   const s = song(), t = e.target.closest('button'); if (!s || !t) return; const d = t.dataset;
   if (t.id === 'full') return full(); if (d.play) return play(d.play, +d.i); if (d.go) { const el = $('res').querySelector(`.pt[data-k=${d.go}], li[data-k=${d.go}]`); if (!el) return; if ($('more').contains(el)) $('more').open = true; el.scrollIntoView({ behavior: calm(), block: el.tagName === 'LI' ? 'center' : 'start' }); return; }
   if (d.kind) { if (d.kind === kindOf(s)) return; stop(); s.kind = d.kind; save(); render(); return $('res').querySelector(`[data-kind=${d.kind}]`).focus(); }
+  if ('rev' in d) return Review.open(true);
   if ('again' in d) return s.sample ? openSample() : spot1.has(s.id) ? back(s.id) : pickFile();
   if ('copy' in d) return toast(await copy(text(s)) ? 'コピーしました。' : 'コピーできませんでした。');
-  if ('del' in d) { const i = S.songs.indexOf(s); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render(); toast('曲を消しました。', '元に戻す', () => { S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); }); }
+  if ('del' in d) { const i = S.songs.indexOf(s), bring = Review.drop(s.id); Keep.drop(s.id); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render(); toast('曲を消しました。', '元に戻す', () => { bring(); S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); }); }
 });
+/* ---------- 読み込んだ曲を端末に残す (チェックを入れた人だけ)。次に開いたとき、選び直さずに鳴らせる。曲の判定には関わらない ---------- */
+const Keep = (() => {
+  const OKEY = 'listening-guide-keep', DB = 'listening-guide-songs', MAX = 600e6;      // 合計がこれを超えたら、古い曲から消す
+  const have = new Map(), mute = new Set(), skip = new Map(), wait = new Set(); let on = false, line = Promise.resolve();      // have: 曲の id → { size, at, url }。skip: 残せなかった曲
+  const db = (mode, fn) => new Promise((ok, ng) => { const q = indexedDB.open(DB, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = q.onblocked = () => ng(q.error); q.onsuccess = () => { const d = q.result; try { const t = d.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); ng(t.error); }; } catch (e) { d.close(); ng(e); } }; });
+  const next = (fn) => (line = line.then(fn).catch((e) => console.warn(e))), total = () => [...have.values()].reduce((a, x) => a + x.size, 0);
+  const del = (id) => { have.delete(id); show(); return db('readwrite', (o) => o.delete(id)); };
+  function show() {
+    const n = have.size; $('keepOn').checked = on;
+    $('keepText').textContent = !on ? '次に開いたとき、選び直さずに鳴らせます。選ばなければ、コピーは残しません。' : n ? `今は ${n} 曲（${Math.max(1, Math.round(total() / 1e6))} MB）を、このブラウザの中だけに残しています。チェックを外すと消えます。` : 'これから読み込む曲を、このブラウザの中だけに残します。チェックを外すと消えます。';
+  }
+  async function put(id) {
+    const url = urls.get(id), had = have.get(id); if (!on || !url || skip.get(id) === url || (had && had.url === url)) return;
+    try {
+      const b = await (await fetch(url)).blob(); if (had && had.size === b.size) { had.url = url; return; } if (b.size > MAX) throw new Error('大きすぎる');
+      while (total() - (had ? had.size : 0) + b.size > MAX) await del([...have].filter(([k]) => k !== id).sort((x, y) => x[1].at - y[1].at)[0][0]);
+      const v = { b, size: b.size, at: Date.now() }; await db('readwrite', (o) => o.put(v, id)); if (!on || !S.songs.some((x) => x.id === id)) return del(id); have.set(id, { size: v.size, at: v.at, url }); show();
+    } catch (e) { console.warn(e); skip.set(id, url); toast('空きが足りないか、曲が大きすぎるので、この曲は端末に残せませんでした。'); }
+  }
+  // 画面を描くたびに呼ぶ: 新しい曲を残し、一覧から外れた曲を消す
+  function look() {
+    const s = song(); for (const id of [...have.keys()]) if (!S.songs.some((x) => x.id === id)) next(() => (S.songs.some((x) => x.id === id) ? 0 : del(id)));
+    if (on) for (const x of S.songs) { const u = urls.get(x.id); if (u && !wait.has(x.id) && skip.get(x.id) !== u && (have.get(x.id) || {}).url !== u) { wait.add(x.id); next(() => put(x.id).finally(() => wait.delete(x.id))); } }
+    if (!s || s.tab) return; if (!urls.has(s.id)) mute.add(s.id);
+    else if (mute.delete(s.id) && busy) { if (!on && window.indexedDB && !window.showOpenFilePicker && !s.sample) toast('鳴らせるようになりました。', '次からも残す', () => set(true)); else toast('鳴らせるようになりました。'); }      // 選び直したとき
+  }
+  async function set(v) {
+    if (v) {
+      try { await db('readonly', (o) => o.count()); } catch (e) { show(); return toast('この開き方では、曲を残せません。サイトをブラウザで開くと残せます。'); }
+      on = true; skip.clear(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); look(); toast(S.songs.some((x) => urls.has(x.id)) ? '曲をこの端末に残します。次からは、選び直さずに鳴らせます。' : 'これから読み込む曲を、この端末に残します。');
+    } else { const n = have.size; on = false; next(async () => { have.clear(); show(); await db('readwrite', (o) => o.clear()); if (n) toast('この端末に残していた曲を消しました。元のファイルは、そのままです。'); }); }
+    try { localStorage.setItem(OKEY, on ? '1' : '0'); } catch (e) { /* 覚えられない環境 */ } show();
+  }
+  async function init() {
+    try { on = localStorage.getItem(OKEY) === '1'; } catch (e) { /* 読めない環境 */ } show(); if (!on) return;
+    try {
+      let got = 0; for (const id of await db('readonly', (o) => o.getAllKeys())) {
+        const v = await db('readonly', (o) => o.get(id)); if (!S.songs.some((x) => x.id === id) || !v || !v.b || v.b.size !== v.size) { await db('readwrite', (o) => o.delete(id)); continue; }
+        if (!urls.has(id)) { urls.set(id, URL.createObjectURL(v.b)); got++; } have.set(id, { size: v.size, at: v.at, url: urls.get(id) });
+      }
+      show(); if (got && !busy) render();
+    } catch (e) { console.warn(e); }
+  }
+  $('keepOn').onchange = (e) => set(e.target.checked);
+  return { look, init, drop: (id) => { if (have.has(id)) next(() => (S.songs.some((x) => x.id === id) ? 0 : del(id))); } };
+})();
+
+/* ---------- 感想 (「オーディオ試聴ガイド＆レビュー作成」v2.4.1 から移したもの)。曲の判定には関わらない ---------- */
+const Review = (() => {
+  const GUIDE_ITEMS = [
+    {
+      id: "space",
+      name: "空間",
+      neutralSubject: "空間の広さ",
+      guide: "音が頭の中で鳴るか、外へ広がるか。前後の奥行きを感じるか。",
+      leftLabel: "狭い・近い",
+      centerLabel: "中間",
+      rightLabel: "広い・遠い",
+      scaleText: ["かなり狭い・近い", "やや狭い・近い", "中間", "やや広い・遠い", "かなり広い・遠い"],
+      relatedTerms: ["soundstage", "externalization", "depth", "hall"],
+      phrases: {
+        1: { mid: "空間はかなり狭く近くで鳴り、", end: "空間はかなり狭く、近い位置で鳴る。" },
+        2: { mid: "空間は少し狭めで、", end: "空間は少し狭めに感じる。" },
+        4: { mid: "空間は少し広めで、", end: "空間は少し広めに感じる。" },
+        5: { mid: "空間はかなり広く奥行きがあり、", end: "空間はかなり広く、奥行きを感じる。" }
+      }
+    },
+    {
+      id: "imaging",
+      name: "定位",
+      neutralSubject: "定位",
+      guide: "楽器や声の位置が一点に定まるか、面としてふわっと広がるか。",
+      leftLabel: "面で広がる",
+      centerLabel: "中間",
+      rightLabel: "点で定まる",
+      scaleText: ["大きく面で広がる", "やや面で広がる", "中間", "やや点で定まる", "一点に定まる"],
+      relatedTerms: ["imaging", "soundstage"],
+      phrases: {
+        1: { mid: "音の位置は面で大きく広がり、", end: "音の位置は面で大きく広がる。" },
+        2: { mid: "定位はやや面で広がり気味で、", end: "定位はやや面で広がり気味。" },
+        4: { mid: "定位はやや点で定まりやすく、", end: "定位はやや点で定まりやすい。" },
+        5: { mid: "音の位置は一点にきっちり定まり、", end: "音の位置は一点にきっちり定まる。" }
+      }
+    },
+    {
+      id: "separation",
+      name: "分離",
+      neutralSubject: "各音の分離",
+      guide: "音が重なった瞬間、混ざって聴こえるか離れて独立して聴こえるか。",
+      leftLabel: "まとまる・一体感",
+      centerLabel: "中間",
+      rightLabel: "離れて独立",
+      scaleText: ["まとまる・一体感", "ややまとまり寄り", "中間", "やや離れて聴こえる", "はっきり独立"],
+      relatedTerms: ["separation", "clear", "resolution", "masking"],
+      phrases: {
+        1: { mid: "各音はまとまって一体感があり、", end: "各音はまとまって一体感がある。" },
+        2: { mid: "各音は少しまとまり寄りで、", end: "各音は少しまとまって聴こえる。" },
+        4: { mid: "各音は少し離れて聴こえ、", end: "各音は少し離れて聴こえる。" },
+        5: { mid: "各音ははっきりと独立して聴こえ、", end: "各音ははっきりと独立して聴こえる。" }
+      }
+    },
+    {
+      id: "band_balance",
+      name: "帯域バランス",
+      neutralSubject: "低音と高音のバランス",
+      guide: "低音と高音のどちらが前に出て聴こえるか。中音は次の項目で記録。",
+      leftLabel: "低音寄り",
+      centerLabel: "同じくらい",
+      rightLabel: "高音寄り",
+      scaleText: ["かなり低音寄り", "やや低音寄り", "低音と高音が同じくらい", "やや高音寄り", "かなり高音寄り"],
+      relatedTerms: ["band_balance", "bright_dark", "warm_cool", "low_freq", "high_freq"],
+      phrases: {
+        1: { mid: "帯域バランスは低音が大きく前に出て、", end: "帯域バランスは低音が大きく前に出る。" },
+        2: { mid: "帯域バランスはやや低音寄りで、", end: "帯域バランスはやや低音寄り。" },
+        4: { mid: "帯域バランスはやや高音寄りで、", end: "帯域バランスはやや高音寄り。" },
+        5: { mid: "帯域バランスは高音が大きく前に出て、", end: "帯域バランスは高音が大きく前に出る。" }
+      }
+    },
+    {
+      id: "mid_presence",
+      name: "中音の出方",
+      neutralSubject: "中音の出方",
+      guide: "声やギターなどの中音が、低音・高音に比べて控えめか、前に出るか。",
+      leftLabel: "控えめ",
+      centerLabel: "中間",
+      rightLabel: "前に出る",
+      scaleText: ["かなり控えめ", "やや控えめ", "中間", "やや前に出る", "かなり前に出る"],
+      relatedTerms: ["mid_freq", "muddy", "body"],
+      phrases: {
+        1: { mid: "中音はかなり控えめで、", end: "中音はかなり控えめに聴こえる。" },
+        2: { mid: "中音は少し控えめで、", end: "中音は少し控えめに聴こえる。" },
+        4: { mid: "中音は少し前に出て、", end: "中音は少し前に出る。" },
+        5: { mid: "中音はかなり前に出て、", end: "中音はかなり前に出る。" }
+      }
+    },
+    {
+      id: "vocal_distance",
+      name: "ボーカルの距離",
+      neutralSubject: "ボーカルの距離",
+      guide: "歌声が耳元近くで鳴るか、演奏より奥に下がって聴こえるか。",
+      leftLabel: "近い・耳元",
+      centerLabel: "中間",
+      rightLabel: "一歩引く・奥",
+      scaleText: ["耳元に近い", "やや近い", "中間", "やや引き気味", "演奏より奥"],
+      relatedTerms: ["mid_freq", "sibilance", "depth"],
+      phrases: {
+        1: { mid: "ボーカルは耳元に近い位置で鳴り、", end: "ボーカルは耳元に近い位置で鳴る。" },
+        2: { mid: "ボーカルはやや近い位置で鳴り、", end: "ボーカルはやや近い位置で鳴る。" },
+        4: { mid: "ボーカルはやや引き気味の位置で鳴り、", end: "ボーカルはやや引き気味の位置で鳴る。" },
+        5: { mid: "ボーカルは演奏より奥まった位置で鳴り、", end: "ボーカルは演奏より奥まった位置で鳴る。" }
+      }
+    },
+    {
+      id: "dynamics",
+      name: "強弱",
+      neutralSubject: "強弱",
+      guide: "小さい音と大きい音の差がどのくらい出るか。",
+      leftLabel: "差が控えめ・均一",
+      centerLabel: "中間",
+      rightLabel: "差が大きい・抑揚強め",
+      scaleText: ["かなり均一・差が小さい", "やや差が控えめ", "中間", "やや差が大きい", "差がはっきり大きい"],
+      relatedTerms: ["dynamics", "volume_match"],
+      phrases: {
+        1: { mid: "音の強弱差は控えめで均一に鳴り、", end: "音の強弱差は控えめで均一に鳴る。" },
+        2: { mid: "強弱の差はやや控えめで、", end: "強弱の差はやや控えめに感じる。" },
+        4: { mid: "強弱の差はやや大きめで、", end: "強弱の差はやや大きめに出る。" },
+        5: { mid: "小さい音と大きい音の差がはっきり出て、", end: "小さい音と大きい音の差がはっきり出る。" }
+      }
+    },
+    {
+      id: "transient",
+      name: "立ち上がり・余韻",
+      neutralSubject: "立ち上がり・余韻",
+      guide: "音の鳴り始めが丸いか鋭いか。消え際が長く残るか、すぐ止まるか。",
+      leftLabel: "ゆったり・余韻長め",
+      centerLabel: "中間",
+      rightLabel: "速い・すぐ止まる",
+      scaleText: ["ゆったり・余韻長め", "ややゆったりめ", "中間", "やや速め", "鋭くすぐ止まる"],
+      relatedTerms: ["transient", "grain", "tight"],
+      phrases: {
+        1: { mid: "音の立ち上がりはゆったりして余韻が長く、", end: "音の立ち上がりはゆったりしており、余韻が長め。" },
+        2: { mid: "立ち上がりは少しゆったりめで、", end: "立ち上がりは少しゆったりめ。" },
+        4: { mid: "立ち上がりは少し速めで、", end: "立ち上がりは少し速め。" },
+        5: { mid: "音の立ち上がりは鋭く余韻がすぐ止まり、", end: "音の立ち上がりは鋭く、余韻がすぐ止まる。" }
+      }
+    }
+  ];
+
+  const GLOSSARY_ITEMS = [
+    {
+      id: "soundstage",
+      term: "音場（サウンドステージ）",
+      category: "空間・定位",
+      short: "音が鳴っている「空間の広さ・形」の印象。",
+      where: { label: "聞く場所", text: "ライブ録音や残響の多い曲で、楽器が左右に散る場面。" },
+      signs: [
+        { label: "広めのサイン", text: "端の楽器や拍手が、耳より外側から届く。" },
+        { label: "狭めのサイン", text: "どの音も、頭の中か耳のすぐそばに集まる。" }
+      ],
+      diff: "「定位」は空間の中で誰がどこにいるかという座標、「音場」はその部屋全体の広さ。"
+    },
+    {
+      id: "imaging",
+      term: "定位（イメージング）",
+      category: "空間・定位",
+      short: "楽器や声の位置と輪郭の定まり方。",
+      where: { label: "聞く場所", text: "ボーカル・スネア・ギターが同時に鳴る場面。目を閉じて聴く。" },
+      signs: [
+        { label: "点で定まるサイン", text: "声やスネアの位置を、指でさせる。" },
+        { label: "面で広がるサイン", text: "だいたいの方向は分かるが、一点にはしぼれない。" }
+      ],
+      diff: "「音場」が広くても定位が面で広がる機材はあり、逆に音場が狭くても定位が点で定まる機材もある。"
+    },
+    {
+      id: "externalization",
+      term: "頭内定位・頭外定位",
+      category: "空間・定位",
+      short: "音が頭の中で鳴る感覚か、外側から届く感覚かの違い。",
+      where: { label: "聞く場所", text: "声やドラムが中央で鳴る場面。" },
+      signs: [
+        { label: "頭外寄りのサイン", text: "声が顔の前や、少し離れた所から届く。" },
+        { label: "頭内寄りのサイン", text: "声が左右の耳を結ぶ線の上、頭の中で鳴る。" }
+      ],
+      diff: "頭外に離れるほどスピーカーに近い鳴り方になるが、近接の迫力は頭内定位の方が強く出やすい。"
+    },
+    {
+      id: "depth",
+      term: "奥行き・レイヤー感",
+      category: "空間・定位",
+      short: "手前の音と奥の音の前後差・重なりの段差。",
+      where: { label: "聞く場所", text: "ボーカルの後ろで、コーラスや弦、残響が鳴る場面。" },
+      signs: [
+        { label: "立体寄りのサイン", text: "声の後ろにコーラス、その奥に残響と、順に並んで聴こえる。" },
+        { label: "平面寄りのサイン", text: "声も伴奏も、同じ距離に横並びで聴こえる。" }
+      ],
+      diff: "左右の広さ（横幅）とは別軸。横は広くても前後が平らに並ぶ場合がある。"
+    },
+    {
+      id: "separation",
+      term: "分離",
+      category: "分離・時間",
+      short: "複数の音が同時に鳴ったときの離れ具合。",
+      where: { label: "聞く場所", text: "サビなど、音数が増えるところ。" },
+      signs: [
+        { label: "独立寄りのサイン", text: "ベースだけを最後まで追える。" },
+        { label: "まとまり寄りのサイン", text: "演奏が一つのかたまりで届く。" }
+      ],
+      diff: "「一体感（まとまり）」の反対側にある傾向。分離が高いほど分析的に、低いほど塊として聴こえやすい。"
+    },
+    {
+      id: "resolution",
+      term: "解像度（情報量）",
+      category: "分離・時間",
+      short: "微細な音や質感（息遣い・弦のこすれ・残響の尾）の聴こえやすさ。",
+      where: { label: "聞く場所", text: "静かな導入部や、音の消え際。" },
+      signs: [
+        { label: "細部が出るサイン", text: "息つぎや弦のこすれ、残響の最後まで聴こえる。" },
+        { label: "細部が控えめなサイン", text: "細かい音は目立たず、主旋律が中心に聴こえる。" }
+      ],
+      diff: "高音が多いと一見解像度が上がったように錯覚しやすい。中低音の細部の描き分けも含めて見る。"
+    },
+    {
+      id: "transient",
+      term: "立ち上がり（トランジェント）",
+      category: "分離・時間",
+      short: "音が鳴り始める瞬間の速さと、止まるまでの短さ。",
+      where: { label: "聞く場所", text: "ドラムの打撃や、アコースティックギターの弾き始め。" },
+      signs: [
+        { label: "速めのサイン", text: "「カツン」と鋭く始まり、すぐ止まる。" },
+        { label: "ゆったりめのサイン", text: "「トン」と丸く始まり、余韻が残る。" }
+      ],
+      diff: "「高音の量」とは別。高音が控えめでも立ち上がりが速い機材、高音が多くても立ち上がりが緩やかな機材がある。レビューでは「キレ」「スピード感」とも書かれる。"
+    },
+    {
+      id: "dynamics",
+      term: "強弱（ダイナミクス）",
+      category: "分離・時間",
+      short: "小さい音と大きい音の音量差の出方。",
+      where: { label: "聞く場所", text: "静かなAメロから、サビに切り替わる瞬間。" },
+      signs: [
+        { label: "差が大きめのサイン", text: "サビで、音量がぐっと上がったと感じる。" },
+        { label: "差が控えめなサイン", text: "Aメロもサビも、近い音量のまま続いて聴こえる。" }
+      ],
+      diff: "「全体の音量」ではない。同じ平均音量に揃えた状態で、弱音と強音の開き具合を見る。"
+    },
+    {
+      id: "masking",
+      term: "マスキング（音の被り）",
+      category: "分離・時間",
+      short: "ある帯域の強い音が、隣の帯域の音を覆い隠す現象。",
+      where: { label: "聞く場所", text: "低音が強く鳴っているときの、ボーカルや細かな打楽器。" },
+      signs: [
+        { label: "出ているサイン", text: "低音が鳴る間だけ、声の輪郭や小さな音が引っ込む。" },
+        { label: "出ていないサイン", text: "低音が鳴っても、声や小さな音の聴こえ方が変わらない。" }
+      ],
+      diff: "「低音が多いこと」自体ではなく、低音によって別の音が聴き取りにくくなる現象を指す。"
+    },
+    {
+      id: "low_freq",
+      term: "低音（サブベース／ミッドベース）",
+      category: "帯域・音色",
+      short: "おおむね20〜250 Hz付近。重心の低さや打撃の厚みを担う帯域。",
+      where: { label: "聞く場所", text: "ベースとバスドラが一緒に鳴る場面。" },
+      signs: [
+        { label: "多めのサイン", text: "低音が先に耳に入り、深い揺れや厚みを感じる。" },
+        { label: "控えめなサイン", text: "ベースの音程は追えるが、揺れや厚みは軽い。" }
+      ],
+      diff: "量が多いだけでなく、余韻が長く膨らむか、短く引き締まるかで印象が大きく変わる。深い沈み込みはサブベース、ベースやバスドラの弾みはミッドベース。"
+    },
+    {
+      id: "mid_freq",
+      term: "中音（ボーカル帯域）",
+      category: "帯域・音色",
+      short: "おおむね250 Hz〜2 kHz付近。人の声や多くの楽器の芯になる帯域。",
+      where: { label: "聞く場所", text: "歌とピアノやギターが重なる場面。" },
+      signs: [
+        { label: "前に出るサイン", text: "声や主旋律が、伴奏より先に耳に入る。" },
+        { label: "控えめなサイン", text: "声や主旋律が、低音や高音の後ろに下がる。" }
+      ],
+      diff: "中音が控えめだと声が遠く感じやすく、前に出ると声の距離が近く感じやすい。2〜4 kHz は中音と高音の境目で、声の近さや輪郭に関わる。"
+    },
+    {
+      id: "high_freq",
+      term: "高音（プレゼンス／ブリリアンス）",
+      category: "帯域・音色",
+      short: "おおむね4 kHz以上。輪郭・シンバル・空気感を担う帯域。",
+      where: { label: "聞く場所", text: "ハイハットやシンバル、歌の息が抜けるところ。" },
+      signs: [
+        { label: "多めのサイン", text: "金属音や息の音が、声より先に耳に入る。" },
+        { label: "控えめなサイン", text: "金属音が、声の後ろで丸く鳴る。" }
+      ],
+      diff: "4〜6 kHzは音の輪郭や近さ、10 kHz以上は空気感や余韻の伸びに関わりやすい。"
+    },
+    {
+      id: "band_balance",
+      term: "帯域バランス（フラット／ドンシャリ／カマボコ）",
+      category: "帯域・音色",
+      short: "低音・中音・高音の量的な比率の呼び方。",
+      where: { label: "聞く場所", text: "ベース・歌・シンバルがそろって鳴るサビ。" },
+      signs: [
+        { label: "低音寄りのサイン", text: "ベースやバスドラが、最初に耳に入る。" },
+        { label: "高音寄りのサイン", text: "シンバルや息の音が、最初に耳に入る。" }
+      ],
+      diff: "フラット＝均等寄り、ドンシャリ＝低音と高音が強め、カマボコ＝中音が強め。いずれも好みの傾向を示す言葉。中音は「中音の出方」の項目で別に記録する。ピラミッドバランス＝低音がいちばん多く、高い音ほど減る形。"
+    },
+    {
+      id: "sibilance",
+      term: "歯擦音（サ行の刺さり）",
+      category: "帯域・音色",
+      short: "ボーカルの「サ・シ・ス・セ・ソ」などが鋭く耳に強く当たる現象。",
+      where: { label: "聞く場所", text: "近い距離で録った歌の、「サ」「シ」「ツ」のところ。" },
+      signs: [
+        { label: "出ているサイン", text: "その音だけが、耳に鋭く当たる。" },
+        { label: "出ていないサイン", text: "サ行も、ほかの言葉と同じ強さで聴こえる。" }
+      ],
+      diff: "高音全体の多さではなく、おおむね6〜9 kHz付近の狭いピークが原因になりやすい。"
+    },
+    {
+      id: "volume_match",
+      term: "音量合わせ",
+      category: "試聴の基本",
+      short: "複数の機材を比べる前に、聴感上の音量を揃えること。",
+      where: { label: "確認する場所", text: "機材を切り替えた瞬間の、ボーカルやスネアの大きさ。" },
+      signs: [
+        { label: "できているサイン", text: "切り替えても、声の大きさが変わらない。" },
+        { label: "ずれているサイン", text: "片方だけ声が大きく、迫力や細部まで増えたように感じる。" }
+      ],
+      diff: "ダイヤルや数値の位置ではなく「耳に届く大きさ」で揃える（機材ごとに能率が違うため）。"
+    },
+    {
+      id: "eq",
+      term: "EQ（イコライザー）",
+      category: "試聴の基本",
+      short: "特定の周波数帯域の音量を上げ下げする機能。",
+      where: { label: "確認する場所", text: "再生アプリ・スマホ本体・機材の専用アプリの、音質設定の画面。" },
+      signs: [
+        { label: "できているサイン", text: "EQ・サウンド補正・空間オーディオが、すべてオフになっている。" },
+        { label: "ずれているサイン", text: "片方の機材だけ、補正が効いたままになっている。" }
+      ],
+      diff: "スマホや再生アプリのサウンド補正・空間オーディオ機能も音を変えるため、比較時は併せてオフにする。比較が終わったら、好みに合わせて使う。"
+    },
+    {
+      id: "bright_dark",
+      term: "明るい音・暗い音",
+      category: "レビューの言葉",
+      short: "高音が目立つか控えめかで変わる、音全体の印象。",
+      where: { label: "聞く場所", text: "シンバルや歌の息づかいが入った、よく知っている曲。" },
+      signs: [
+        { label: "明るめのサイン", text: "シンバルや息の音が前に出て、全体がきらっとする。" },
+        { label: "暗めのサイン", text: "高い音が一歩下がり、落ち着いて聴こえる。" }
+      ],
+      diff: "明るいほど細かい音が増えたように感じるが、聴こえる情報が多いとは限らない。"
+    },
+    {
+      id: "warm_cool",
+      term: "ウォーム・クール",
+      category: "レビューの言葉",
+      short: "中低音の厚みと、響きの残り方で変わる、音の温度の印象。",
+      where: { label: "聞く場所", text: "歌と、ピアノやベースが重なる静かめの場面。" },
+      signs: [
+        { label: "ウォーム寄りのサイン", text: "声や楽器に厚みがあり、響きがゆっくり消える。" },
+        { label: "クール寄りのサイン", text: "輪郭がすっきりして、響きが早めに消える。" }
+      ],
+      diff: "「明るい・暗い」は高音の量、「ウォーム・クール」は中低音の厚みと響きの話。明るくてウォームな音もある。"
+    },
+    {
+      id: "muddy",
+      term: "こもり",
+      category: "レビューの言葉",
+      short: "中低音がふくらんで、ほかの音がぼやける現象。",
+      where: { label: "聞く場所", text: "ベースやギターの低い所と、歌が重なる場面。" },
+      signs: [
+        { label: "出ているサイン", text: "歌に薄い布をかぶせたように、言葉がはっきりしない。" },
+        { label: "出ていないサイン", text: "低い音が鳴っても、歌の言葉がはっきり分かる。" }
+      ],
+      diff: "厚みがあっても、言葉が分かるなら「ウォーム」に近い。曲がこもって録音されていることもあるので、別の曲でも確かめる。"
+    },
+    {
+      id: "tight",
+      term: "タイトな低音",
+      category: "レビューの言葉",
+      short: "低音が短く止まり、引き締まって聴こえること。",
+      where: { label: "聞く場所", text: "バスドラが続けて鳴る場面。" },
+      signs: [
+        { label: "引き締まったサイン", text: "1 発ずつ止まり、次の音までにすき間がある。" },
+        { label: "ゆったりしたサイン", text: "音がふくらみ、次の音までつながって聴こえる。" }
+      ],
+      diff: "低音の量が少ないこととは別。量が多くても、タイトに鳴る機材はある。"
+    },
+    {
+      id: "body",
+      term: "厚み（ボディ）",
+      category: "レビューの言葉",
+      short: "声や楽器の、太さや重みの印象。",
+      where: { label: "聞く場所", text: "低めの声やチェロ、アコースティックギターの低い弦。" },
+      signs: [
+        { label: "厚めのサイン", text: "声に胸の響きがあり、どっしり聴こえる。" },
+        { label: "薄めのサイン", text: "声が軽く、すっきり聴こえる。" }
+      ],
+      diff: "低音の量とは別。低音が多くても、声は細く聴こえることがある。"
+    },
+    {
+      id: "clear",
+      term: "見通しの良さ（透明感）",
+      category: "レビューの言葉",
+      short: "余計な響きやにごりが少なく、奥の音まで届くこと。",
+      where: { label: "聞く場所", text: "たくさんの楽器が重なるサビ。" },
+      signs: [
+        { label: "見通しが良いサイン", text: "歌の後ろの小さな楽器に、探さなくても気づく。" },
+        { label: "溶け合うサイン", text: "歌と伴奏がなじみ、後ろの音は意識すると分かる。" }
+      ],
+      diff: "「分離」は音どうしの離れ具合、「見通し」は全体のにごりの少なさ。"
+    },
+    {
+      id: "edge",
+      term: "解像感",
+      category: "レビューの言葉",
+      short: "輪郭がくっきりして、細かく聴こえる印象。",
+      where: { label: "聞く場所", text: "ギターの弦や、シンバルが鳴る場面。" },
+      signs: [
+        { label: "くっきりしたサイン", text: "音のふちが立ち、写真の輪郭を強めたように聴こえる。" },
+        { label: "なめらかなサイン", text: "音のふちがやわらかく、となりの音へ自然につながる。" }
+      ],
+      diff: "「解像度」は聴こえる情報の量、「解像感」はくっきりした印象。高音を強めるだけでも、解像感は上がる。"
+    },
+    {
+      id: "grain",
+      term: "粒立ち",
+      category: "レビューの言葉",
+      short: "続けて鳴る音が、1 つずつ分かれて聴こえること。",
+      where: { label: "聞く場所", text: "ハイハットの刻みや、ピアノの速いフレーズ。" },
+      signs: [
+        { label: "粒が分かれるサイン", text: "速い所でも、1 音ずつ追いかけられる。" },
+        { label: "流れるサイン", text: "速い所が、ひと続きの流れに聴こえる。" }
+      ],
+      diff: "「分離」は同時に鳴る音、「粒立ち」は続けて鳴る音の分かれ方。"
+    },
+    {
+      id: "airy",
+      term: "抜けの良さ（天井が高い）",
+      category: "レビューの言葉",
+      short: "いちばん高い音まで伸びて、上が開けたように感じること。",
+      where: { label: "聞く場所", text: "シンバルの響きが消えていくところ。" },
+      signs: [
+        { label: "抜けるサイン", text: "響きが上へスッと伸びて、細く消えていく。" },
+        { label: "閉じたサイン", text: "高い所がやわらかく閉じて、落ち着いて聴こえる。" }
+      ],
+      diff: "「刺さり」は、もう少し低い高音の強さの話。抜けが良くても、刺さらない機材はある。"
+    },
+    {
+      id: "hall",
+      term: "包まれる感じ（ホール感）",
+      category: "レビューの言葉",
+      short: "響きが、自分のまわりを満たす印象。",
+      where: { label: "聞く場所", text: "ライブ録音やオーケストラで、音が止まった直後。" },
+      signs: [
+        { label: "包まれるサイン", text: "響きが横や後ろまで回り、会場にいるように感じる。" },
+        { label: "ドライなサイン", text: "響きが少なく、すぐ前で演奏しているように感じる。" }
+      ],
+      diff: "「包まれる」と「立体的」は別。響きが多いと、前後の位置は分かりにくくなることがある。"
+    },
+    {
+      id: "monitor",
+      term: "モニター的",
+      category: "レビューの言葉",
+      short: "録音された音を、味付けを控えて出す傾向。",
+      where: { label: "聞く場所", text: "よく知っている曲の、歌と伴奏のつり合い。" },
+      signs: [
+        { label: "モニター寄りのサイン", text: "目立つ帯域がなく、録音の粗まで分かる。" },
+        { label: "演出のあるサイン", text: "低音や響きに味付けがあり、ノリや雰囲気が出る。" }
+      ],
+      diff: "「こもった音」や「地味な音」のことではない。確かめる道具としての言葉で、好みに合うかは別。"
+    },
+    {
+      id: "noise",
+      term: "余計な音（雑音・歪み）",
+      category: "レビューの言葉",
+      short: "曲にはないはずの「サー」という音や、ザラつき、音割れ。",
+      where: { label: "聞く場所", text: "曲の中でいちばん静かな所と、いちばん大きい所。" },
+      signs: [
+        { label: "出ているサイン", text: "静かな所で「サー」と聞こえる。大きい所で音がザラつく。" },
+        { label: "出ていないサイン", text: "静かな所は静かなまま、大きい所もなめらかに鳴る。" }
+      ],
+      diff: "雑音や音割れが、曲に入っていることもある。別の曲でも同じなら、機材や接続を疑う。"
+    }
+  ];
+
+  // 余計な音は「どちら寄りか」ではないので、1〜5 にせず 2 択にする
+  const NOISE = { no: { name: "気にならなかった", prose: "雑音や音のザラつきは気にならなかった。" }, yes: { name: "気になった", prose: "静かな所の雑音か、大きい所の音のザラつきが気になった。" } };
+
+  function getBalanceShape(ratings) {
+    if (ratings.band_balance !== 3 || !ratings.mid_presence) return "";
+    if (ratings.mid_presence < 3) return "ドンシャリ寄り";
+    if (ratings.mid_presence > 3) return "カマボコ寄り";
+    return "フラット寄り";
+  }
+
+  function buildReviewText(items, ratings, meta = {}) {
+    const extra = NOISE[meta.noise] ? NOISE[meta.noise].prose : "";
+    const featured = [];
+    const neutrals = [];
+    // 帯域の形を書くときは、帯域バランスと中音の「3」はそちらに含まれるので重ねて書かない
+    const shape = getBalanceShape(ratings);
+    const coveredByShape = shape ? ["band_balance", "mid_presence"] : [];
+
+    for (const item of items) {
+      const val = ratings[item.id];
+      if (!val) continue;
+      if (val === 3) {
+        if (!coveredByShape.includes(item.id)) neutrals.push(item.neutralSubject);
+      } else {
+        featured.push({ item, val });
+      }
+    }
+
+    const comment = (meta.comment || "").trim();
+    if (featured.length === 0 && neutrals.length === 0 && !shape && !comment && !extra) {
+      return "";
+    }
+
+    // 副詞は項目ごとに「やや」か「少し」で固定し、同じ評価は常に同じ強さの表現にする（機種どうしを比べるため）
+    // 中音とボーカルの向きが揃ったときだけ「ボーカルも」でつなぐ
+    const mid = ratings.mid_presence;
+    const vocal = ratings.vocal_distance;
+    const vocalFollowsMid = (mid < 3 && vocal > 3) || (mid > 3 && vocal < 3);
+    const resolvePhrase = (entry, position) => {
+      const text = entry.item.phrases[entry.val][position];
+      return entry.item.id === "vocal_distance" && vocalFollowsMid
+        ? text.replace(/^(ボーカル|主役の音)は/, "$1も")
+        : text;
+    };
+
+    // 特徴が出た項目を2項目ずつの自然な文にまとめる
+    const sentences = [];
+    for (let i = 0; i < featured.length; i += 2) {
+      const first = featured[i];
+      const second = featured[i + 1];
+      if (second) {
+        sentences.push(resolvePhrase(first, "mid") + resolvePhrase(second, "end"));
+      } else {
+        sentences.push(resolvePhrase(first, "end"));
+      }
+    }
+
+    // 中央（レベル3）の項目を最後に1文でまとめる
+    if (neutrals.length === 1) {
+      sentences.push(`${neutrals[0]}には目立った偏りはない。`);
+    } else if (neutrals.length === 2) {
+      sentences.push(`${neutrals[0]}と${neutrals[1]}には、どちらも目立った偏りはない。`);
+    } else if (neutrals.length >= 3) {
+      sentences.push(`${neutrals.join("・")}には、いずれも目立った偏りはない。`);
+    }
+
+    if (shape) sentences.push(`低音・中音・高音の全体の形は${shape}。`);
+
+    const headerLines = [];
+    if (meta.gear) headerLines.push(`【機材】${meta.gear}`);
+    if (meta.track) headerLines.push(`【試聴曲】${meta.track}`);
+
+    // 本人の言葉を先頭に置き、自動の文章はその後に続ける（文末の句点だけ補う）
+    const own = comment && !/[。．.！!？?…」）)♪]$/.test(comment) ? `${comment}。` : comment;
+    return [headerLines.join(" / "), own, sentences.join("") + extra].filter(Boolean).join("\n");
+  }
+
+  function buildBulletMemo(items, ratings, meta = {}) {
+    const lines = [];
+    if (meta.gear) lines.push(`機種：${meta.gear}`);
+    if (meta.track) lines.push(`試聴曲：${meta.track}`);
+    if (lines.length > 0) lines.push("");
+
+    const comment = (meta.comment || "").trim().replace(/\s*\n\s*/g, " ");
+    if (comment) lines.push(`- ひとこと：${comment}`);
+
+    let count = 0;
+    for (const item of items) {
+      const val = ratings[item.id];
+      if (!val) continue;
+      count += 1;
+      const focusMark = meta.focusIds.has(item.id) ? "★" : "", weakMark = meta.weakIds.has(item.id) ? "※この曲では見えにくい" : "";
+      lines.push(`- ${focusMark}${item.name}：${item.scaleText[val - 1]}（${val}/5）${weakMark}`);
+    }
+
+    if (NOISE[meta.noise]) lines.push(`- 余計な音：${NOISE[meta.noise].name}`);
+    if (count === 0 && !comment && !NOISE[meta.noise]) {
+      return "";
+    }
+    const shape = getBalanceShape(ratings);
+    if (shape) lines.push(`- 帯域の形：${shape}`);
+    if (lines.some((x) => x.startsWith("- ★"))) lines.push("", "★：この曲の注目点");
+    return lines.join("\n");
+  }
+
+  const RKEY = 'listening-guide-review-v1';                 // 感想だけの保存先。listening-guide-v5 には書かない
+  // 感想の項目 → 聴きどころの項目。mid_presence は帯域の説明へつなぐだけで、注目点の印は付けない
+  const LINK = { space: 'space', imaging: 'pan', separation: 'dens', band_balance: 'band', mid_presence: 'band', vocal_distance: 'vox', dynamics: 'dyn', transient: 'fast' };
+  const VOICELESS = [['声やギターなどの中音', 'ギターやピアノなどの中音'], ['楽器や声の位置', '楽器の位置'], ['ボーカル', '主役の音'], ['歌声', '主役の楽器'], ['演奏より', 'ほかの楽器より']];      // 歌のない曲で変える言葉
+  const PLAIN = JSON.parse(VOICELESS.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(GUIDE_ITEMS))).map((it) => ({ ...it, relatedTerms: it.relatedTerms.filter((id) => id !== 'sibilance') }));
+  const blank = (gear) => ({ title: '', gear, own: '', noise: '', ratings: {} });
+  let R = { gear: '', mode: 'prose', by: {}, solo: false, free: blank('') }, open = '', cat = 'すべて', canSave = true;      // by: 曲の id → 感想。open: 開いている用語 '項目/用語'
+
+  const str = (x) => (typeof x === 'string' ? x : '');
+  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || r.noise || Object.keys(r.ratings).length);
+  const solo = () => R.solo || !song();                      // 曲を読み込まずに書いているか。解析の結果は何も出さない
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
+      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), noise: NOISE[r.noise] ? r.noise : '', ratings: good(r.ratings) };
+      const f = d.free && typeof d.free === 'object' ? d.free : {};
+      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own: str(f.own), noise: NOISE[f.noise] ? f.noise : '', ratings: good(f.ratings) } };
+    } catch (e) { /* 読めないときは、白紙から始める */ }
+  }
+  function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
+  // 今の曲の感想。一覧から外れた曲を読み込み直したときは、同じファイル名と長さの感想を引き継ぐ
+  function get() {
+    if (solo()) { if (!used(R.free) && !R.free.title) R.free.gear = R.gear; return R.free; }
+    const s = song(); if (R.by[s.id]) return R.by[s.id];
+    const k = Object.keys(R.by).find((id) => { const r = R.by[id]; return !S.songs.some((x) => x.id === id) && r.file === s.file && r.sample === !!s.sample && Math.abs(r.dur - s.m.dur) < .5; });
+    if (k) { R.by[s.id] = R.by[k]; delete R.by[k]; put(); return R.by[s.id]; }
+    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', noise: '', ratings: {} };
+  }
+  function edit(fn) { const id = S.cur, r = get(); fn(r); if (r === R.free) return put(); if (used(r)) R.by[id] = r; else delete R.by[id]; put(); }
+
+  const itemsNow = () => (solo() || kindOf(song()) === 'song' ? GUIDE_ITEMS : PLAIN), partOf = (id) => G.find((p) => p.k === LINK[id]);
+  const isHot = (id) => !solo() && id !== 'mid_presence' && !!partOf(id).pick, isDim = (id) => !solo() && !!partOf(id).weak;
+  const termHtml = (t) => `<div class="term"><h4>${t.term}</h4><dl><dt>ひと言訳</dt><dd>${t.short}</dd>${[t.where, ...t.signs].map((x) => `<dt>${x.label}</dt><dd>${x.text}</dd>`).join('')}<dt>混同しやすい違い</dt><dd>${t.diff}</dd></dl></div>`;
+  const scaleHtml = (it, n) => `<div class="ends" aria-hidden="true"><span>1　${it.leftLabel}</span><span>3　${it.centerLabel}</span><span>5　${it.rightLabel}</span></div>
+      <div class="five" role="group" aria-label="${it.name}">${it.scaleText.map((x, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${n === i + 1}" aria-label="${i + 1}　${x}">${i + 1}</button>`).join('')}</div>
+      <p class="now">${n ? `<b>${it.scaleText[n - 1]}</b>` : '<span class="sub">まだ選んでいません</span>'}</p>`;
+  const termBtns = (it) => `${it.relatedTerms.map((id) => `<button type="button" class="chip" data-term="${id}" aria-expanded="${open === it.id + '/' + id}">${GLOSSARY_ITEMS.find((g) => g.id === id).term.split('（')[0]}とは</button>`).join('')}`;
+  const termBox = (it) => { const t = open.split('/'); return t[0] === it.id && it.relatedTerms.includes(t[1]) ? termHtml(GLOSSARY_ITEMS.find((g) => g.id === t[1])) : ''; };
+  function itemHtml(it, r) {
+    if (solo()) return `<div class="rv" data-rv="${it.id}"><h3>${it.name}</h3><p class="how">${it.guide}</p>${scaleHtml(it, r.ratings[it.id] || 0)}<div class="chips">${termBtns(it)}</div>${termBox(it)}</div>`;
+    const p = partOf(it.id), hot = isHot(it.id), dim = isDim(it.id), n = r.ratings[it.id] || 0, can = urls.has(S.cur), q = dim || it.id === 'mid_presence' ? [] : hot ? p.spots : p.spots.slice(0, 1);
+    return `<div class="rv" data-rv="${it.id}"><h3>${it.name}${hot ? '<span class="hot">この曲の注目点</span>' : dim ? '<span class="dim">この曲では見えにくい</span>' : ''}</h3><p class="how">${it.guide}</p>
+      ${dim ? '<p class="sub">選ばなくてもかまいません。気になるときは、別の曲でも確かめてください。</p>' : ''}${q.length ? `<div class="spots">${q.map((x, i) => spotBtn(p.k, i, x, can)).join('')}</div>` : ''}
+      ${scaleHtml(it, n)}
+      <div class="chips">${termBtns(it)}<button type="button" class="link" data-go="${p.k}">聴きどころの「${p.name}」を見る</button></div>${termBox(it)}</div>`;
+  }
+  function noiseSpots() {
+    const m = song().m, q = m.faintSpot || (m.calm >= 5 && m.calmSpot) || (m.lra >= 6 && m.quietSpot), L = [];
+    if (q) L.push(sp(q, '静かな所', '「サー」という音が、演奏の裏で聞こえないかを確かめてください。')); if (m.loudSpot) L.push(sp(m.loudSpot, 'いちばん大きい所', '音がザラついたり、割れたりしないかを確かめてください。')); return L;
+  }
+  const noiseSeg = (r) => `<div class="seg" role="group" aria-label="余計な音">${Object.entries(NOISE).map(([k, x]) => `<button type="button" data-noise="${k}" aria-pressed="${r.noise === k}">${x.name}</button>`).join('')}</div>`, noiseHead = '<h3>余計な音</h3><p class="how">静かな所で「サー」という音が聞こえないか。大きい所で、音がザラついたり割れたりしないか。</p>';
+  const noiseTerm = () => { const t = open.split('/'); return `<div class="chips" style="margin-top:12px"><button type="button" class="chip" data-term="noise" aria-expanded="${open === 'noise/noise'}">余計な音とは</button></div>${t[0] === 'noise' ? termHtml(GLOSSARY_ITEMS.find((g) => g.id === t[1])) : ''}`; };
+  function noiseHtml(r) {
+    if (solo()) return `<div class="rv" data-rv="noise">${noiseHead}${noiseSeg(r)}${noiseTerm()}</div>`;
+    const can = urls.has(S.cur), spots = noiseSpots().map((x, i) => spotBtn('noise', i, x, can)).join(''), packed = Qk.some((x) => x.s === '音がぎっしり詰まっている');
+    return `<div class="rv" data-rv="noise">${noiseHead}
+      ${packed ? '<p class="sub">この曲は、大きい所がもともとザラついて聞こえやすい作りです。気になったら、別の曲でも確かめてください。</p>' : ''}${spots ? `<div class="spots">${spots}</div>` : ''}
+      ${noiseSeg(r)}
+      ${noiseTerm()}</div>`;
+  }
+  function draw() {
+    const s = song(); if (last !== S.cur) {                                      // 曲が替わったら、その曲の感想にする。曲なしで書いている途中なら、そのまま続ける
+      last = S.cur;
+      if (!boot) {
+        if (shown && was) { R.solo = true; if (s) toast(`「${s.title.length > 16 ? s.title.slice(0, 16) + '…' : s.title}」を調べ終わりました。`, '聴きどころを見る', () => { R.solo = false; put(); close(); draw(); }); }
+        else { R.solo = false; pos[1] = 0; if (shown) close(); }
+        put();
+      }
+    }
+    const z = was = solo(); sync(boot ? hashed() : shown); boot = false; const r = get();
+    $('rvSolo').hidden = $('rvWho').hidden = false; $(s ? 'rvSolo' : 'rvWho').hidden = true; $('rvWho').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.solo === +z)));
+    $('rvSong').textContent = z ? '' : s.title; $('rvSong').hidden = z; $('rvAgain').hidden = z || urls.has(s.id) || !!s.tab; $('rvTitleBox').hidden = !z; if (z && $('rvTitle').value !== r.title) $('rvTitle').value = r.title;
+    $('rvLead').innerHTML = z ? '好きな曲を聴きながら、気になった項目だけ 1〜5 を押してください。<b>全部選ばなくても、</b>下に文章ができます。' : '曲を流しながら、気になった項目だけ 1〜5 を押してください。<b>「この曲の注目点」だけでも十分です。</b>下に文章ができます。';
+    $('rvClear').textContent = z ? '新しく書く（今の内容を消す）' : '選択を消す';
+    if ($('rvGear').value !== r.gear) $('rvGear').value = r.gear; if ($('rvOwn').value !== r.own) $('rvOwn').value = r.own;      // 書いている途中のカーソルを動かさない
+    const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'noise', 'term', 'go', 'play'].find((k) => f.dataset[k]);
+    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + noiseHtml(r); mark(); out();
+    if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function out() {
+    const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, noise: r.noise, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
+    o.value = (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
+    $('rev').style.minHeight = $('rev').offsetHeight + 'px'; o.style.height = 'auto'; o.style.height = o.scrollHeight + 4 + 'px'; $('rev').style.minHeight = '';      // 測る間にページが縮んで、画面が飛ぶのを防ぐ
+    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.noise && !Object.keys(r.ratings).length;
+    $('rev').querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === R.mode)));
+    $('rvSaved').textContent = canSave ? (solo() ? '書いている途中のものを、このブラウザの中に 1 つだけ保存します。どこにも送りません。' : '感想は、曲ごとにこのブラウザの中に保存します。どこにも送りません。') : 'このブラウザでは感想を保存できません。閉じる前にコピーしてください。';
+  }
+  function terms() {
+    const q = $('rvFind').value.trim().toLowerCase(), L = GLOSSARY_ITEMS.filter((t) => (cat === 'すべて' || t.category === cat) && [t.term, t.category, t.short, t.diff, ...[t.where, ...t.signs].flatMap((x) => [x.label, x.text])].join(' ').toLowerCase().includes(q));
+    $('rvCats').innerHTML = ['すべて', ...new Set(GLOSSARY_ITEMS.map((t) => t.category))].map((c) => `<button type="button" class="chip${c === cat ? ' on' : ''}" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+    $('rvList').innerHTML = L.map(termHtml).join('') || '<p class="sub">見つかりませんでした。別の言葉で探してください。</p>';
+  }
+  // 画面の切り替え。ページは 1 つのままなので、曲は鳴り続ける。どちらを見ているかは shown だけで決める。
+  // アドレスの #review は、端末の「戻る」で聴きどころへ戻るためのおまけ。プレビューの中など、書き換えられない所でも切り替えは動く
+  const HASH = '#review', NAME = document.title; let shown = false, last = S.cur, leaving = false, boot = true, was = true; const pos = [0, 0];      // pos: それぞれの画面で見ていた位置
+  const safe = (f) => { try { return f(); } catch (e) { return null; } }, hashed = () => location.hash === HASH, rest = (v) => safe(() => { history.scrollRestoration = v; });
+  addEventListener('pageshow', () => setTimeout(() => rest('manual'))); addEventListener('pagehide', () => rest('auto'));      // 位置は pos で戻す。読み込み直したときだけ、ブラウザに任せる
+  function sync(want = shown) {
+    const s = song(), on = want, change = on !== shown; if (change) { pos[+shown] = scrollY; shown = on; }
+    $('rev').hidden = !on; for (const e of [document.querySelector('.top'), $('s1'), document.querySelector('.lic')]) e.hidden = on; $('res').hidden = !s || on;
+    $('view').querySelectorAll('button').forEach((b) => { if (+b.dataset.view === +on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (change) { document.title = on ? '感想を書く｜試聴ガイド推測ツール' : NAME; if (on) out(); scrollTo(0, pos[+on]); }
+  }
+  function open_(own) { if (own && R.solo) { R.solo = false; pos[1] = 0; put(); draw(); } if (shown) return; sync(true); $('rvTop').focus({ preventScroll: true }); if (!leaving && !hashed()) { rest('manual'); safe(() => history.pushState({ rv: 1 }, '', HASH)); } }
+  function close(f) {
+    if (shown) sync(false); if (f) f(); if (leaving || !hashed()) return;
+    if (safe(() => history.state.rv)) { leaving = true; setTimeout(() => { leaving = false; }, 1000); history.back(); } else safe(() => history.replaceState(null, '', location.pathname + location.search));
+  }
+  // 取り込みや測定の様子は「聴きどころ」の側に出るので、感想の画面からも分かるように、切り替えの見出しに出す
+  function state() {
+    const t = !$('tabRec').hidden ? '取り込み中' : !$('progress').hidden ? '調べています' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '聴きどころ' + (t ? `<small>${t}</small>` : '');
+    if (shown && !$('err').hidden && $('err').textContent) toast($('err').textContent, '聴きどころへ', () => close(() => $('err').scrollIntoView({ block: 'center' })));
+  }
+  const watch = new MutationObserver(state); for (const id of ['tabRec', 'progress', 'err']) watch.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+  const turn = () => { if (leaving) { leaving = false; return; } sync(hashed()); };      // leaving: 自分で戻したときは、もう切り替えずみ
+  addEventListener('popstate', turn);
+  $('view').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.view === '1') { if (shown) scrollTo({ top: 0, behavior: calm() }); else open_(); } else if (shown) close(); else scrollTo({ top: 0, behavior: calm() }); };
+  // 曲を消すときに、感想も消す。返した関数を呼ぶと元に戻る
+  function drop(id) { const r = R.by[id]; delete R.by[id]; put(); return () => { if (r) { R.by[id] = r; put(); } }; }
+
+  $('rvGear').oninput = (e) => { R.gear = e.target.value; edit((r) => { r.gear = R.gear; }); out(); };
+  $('rvTitle').oninput = (e) => { edit((r) => { r.title = e.target.value; }); out(); };
+  $('rvSolo').onclick = () => open_();
+  $('rvOwn').oninput = (e) => { edit((r) => { r.own = e.target.value; }); out(); };
+  $('rvFind').oninput = terms;
+  $('rvCopy').onclick = async () => toast(await copy($('rvOut').value) ? 'コピーしました。' : 'コピーできませんでした。');
+  $('rvClear').onclick = () => {
+    if (solo()) { const old = R.free; R.free = blank(old.gear); put(); draw(); scrollTo(0, 0);
+      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own: f.own || old.own, noise: f.noise || old.noise, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
+    const id = S.cur, old = { ...get().ratings }, was = get().noise; edit((r) => { r.ratings = {}; r.noise = ''; }); draw();
+    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; r.noise = r.noise || was; }); draw(); }); };
+  $('rev').addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset, box = t.closest('[data-rv]'), id = box && box.dataset.rv;
+    if (d.play === 'noise') { const i = +d.i, x = noiseSpots()[i]; return now && now.k === 'noise' && now.i === i ? stop() : start({ id: S.cur, k: 'noise', i, sp: x }, x.a); }
+    if (d.play) return play(d.play, +d.i);
+    if (d.n) { edit((r) => { if (r.ratings[id] === +d.n) delete r.ratings[id]; else r.ratings[id] = +d.n; }); return draw(); }
+    if (d.solo) { R.solo = d.solo === '1'; put(); return draw(); }
+    if (d.noise) { edit((r) => { r.noise = r.noise === d.noise ? '' : d.noise; }); return draw(); }
+    if (d.term) { const k = id + '/' + d.term; open = open === k ? '' : k; return draw(); }
+    if ('again' in d) { const b = $('res').querySelector('[data-again]'); return b && b.click(); }
+    if (d.go) return close(() => $('res').querySelector(`.pt[data-k=${d.go}]`).scrollIntoView());
+    if (d.mode) { R.mode = d.mode; put(); return out(); }
+    if (d.cat) { cat = d.cat; terms(); $('rvCats').querySelector(`[data-cat="${cat}"]`).focus(); }
+  });
+  addEventListener('storage', (e) => { if (e.key === RKEY) { load(); draw(); } });      // 別のタブで書いた感想を、上書きして消さない
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!$('bar').hidden) document.documentElement.style.setProperty('--bar', $('bar').offsetHeight + 'px'); }).observe($('bar'));      // 帯の高さは説明の長さで変わる
+  load(); terms();
+  return { draw, open: open_, close, drop, shown: () => shown };
+})();
+
 /* ---------- サイト版だけ: ホームに追加と、電波がない所での利用 ---------- */
 if (!Y_W && /^https?:$/.test(location.protocol)) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1044,6 +1876,7 @@ if (!Y_W && /^https?:$/.test(location.protocol)) {
 }
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.songs)) S = d; render(); } catch (e) { S = { songs: [], cur: '' }; render(); }
 if (window.showOpenFilePicker) hinit();
+Keep.init();
 </script>
 </body>
 </html>
