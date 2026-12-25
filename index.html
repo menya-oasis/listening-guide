@@ -15,124 +15,882 @@
 <meta name="apple-mobile-web-app-title" content="試聴ガイド">
 <meta name="theme-color" content="#14212b">
 <style>
-:root { color-scheme: light; --ground: #e8edef; --sheet: #ffffff; --ink: #14212b; --sub: #4c5c68; --line: #c9d3d9; --soft: #f1f5f6;
-  --a: #1a5fb4; --a-soft: #dfeafa; --mark: #ffe066; --mark-ink: #3b2f00; --wave: #8ea1ad; --bad: #a4262c; }
-:root[data-theme="dark"] { color-scheme: dark; --ground: #10171c; --sheet: #19232a; --ink: #e9eff2; --sub: #a5b4bd; --line: #35444e; --soft: #212d35;
-  --a: #8fbdf7; --a-soft: #1d3656; --mark: #e8c33a; --mark-ink: #221a00; --wave: #6d818d; --bad: #ff9c9c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --ground: #10171c; --sheet: #19232a; --ink: #e9eff2; --sub: #a5b4bd; --line: #35444e; --soft: #212d35;
-  --a: #8fbdf7; --a-soft: #1d3656; --mark: #e8c33a; --mark-ink: #221a00; --wave: #6d818d; --bad: #ff9c9c; } }
+:root {
+  color-scheme: light;
+  --ground: #eef1f5;
+  --sheet: #ffffff;
+  --sheet-glass: rgba(255, 255, 255, 0.86);
+  --ink: #111827;
+  --sub: #596574;
+  --line: #dfe4ea;
+  --line-strong: #c4cdd7;
+  --soft: #f5f7fa;
+  --a: #2563eb;
+  --a-soft: #eff4ff;
+  --mark: #f59e0b;
+  --mark-soft: #fef3c7;
+  --mark-border: #f2c97d;
+  --mark-ink: #5c3405;
+  --wave: #9aa7b4;
+  --bad: #c81e32;
+  --bar-bg: rgba(17, 24, 39, 0.92);
+  --bar-ink: #f8fafc;
+  --shadow-sheet: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  --shadow-btn: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0c1015;
+  --sheet: #141a22;
+  --sheet-glass: rgba(20, 26, 34, 0.84);
+  --ink: #eef2f6;
+  --sub: #94a3b8;
+  --line: #242e3b;
+  --line-strong: #374557;
+  --soft: #1b232e;
+  --a: #60a5fa;
+  --a-soft: rgba(96, 165, 250, 0.14);
+  --mark: #fbbf24;
+  --mark-soft: rgba(251, 191, 36, 0.14);
+  --mark-border: rgba(251, 191, 36, 0.34);
+  --mark-ink: #fde68a;
+  --wave: #64748b;
+  --bad: #fb7185;
+  --bar-bg: rgba(28, 37, 49, 0.94);
+  --bar-ink: #f8fafc;
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #0c1015;
+    --sheet: #141a22;
+    --sheet-glass: rgba(20, 26, 34, 0.84);
+    --ink: #eef2f6;
+    --sub: #94a3b8;
+    --line: #242e3b;
+    --line-strong: #374557;
+    --soft: #1b232e;
+    --a: #60a5fa;
+    --a-soft: rgba(96, 165, 250, 0.14);
+    --mark: #fbbf24;
+    --mark-soft: rgba(251, 191, 36, 0.14);
+    --mark-border: rgba(251, 191, 36, 0.34);
+    --mark-ink: #fde68a;
+    --wave: #64748b;
+    --bad: #fb7185;
+    --bar-bg: rgba(28, 37, 49, 0.94);
+    --bar-ink: #f8fafc;
+    --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4);
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; padding-bottom: 96px; line-break: strict; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 15.5px/1.72 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  padding-bottom: 112px;
+  line-break: strict;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
 main, .top { max-width: 760px; margin: 0 auto; }
-.top { padding: 22px 20px 18px; }
-.name { font-size: 14px; color: var(--sub); margin: 0 0 6px; }
-h1 { font-size: clamp(25px, 6.4vw, 36px); line-height: 1.35; margin: 0 0 8px; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
-.top p.lead { margin: 0; max-width: 34em; }
-main { background: var(--sheet); }
-@media (min-width: 800px) { main { border-radius: 6px; margin-bottom: 40px; } }
-section { padding: 26px 20px 28px; border-top: 1px solid var(--line); }
+
+/* ヘッダー */
+.top { padding: 28px 20px 20px; }
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+  margin: 0 0 8px;
+}
+.name::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+h1 {
+  font-size: clamp(24px, 6vw, 34px);
+  line-height: 1.3;
+  margin: 0 0 10px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.top p.lead {
+  margin: 0;
+  max-width: 36em;
+  font-size: 14.5px;
+  color: var(--sub);
+}
+
+/* メインシート */
+main {
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 800px) {
+  main {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    margin-bottom: 48px;
+    box-shadow: var(--shadow-sheet);
+  }
+}
+
+section { padding: 24px 20px 28px; border-top: 1px solid var(--line); }
 section:first-child { border-top: 0; }
-@media (min-width: 640px) { section { padding: 30px 32px 34px; } .top { padding: 34px 32px 24px; } }
-h2 { font-size: 21px; line-height: 1.4; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
-h2 .n { font-size: 27px; font-weight: 800; line-height: 1; min-width: 22px; }
-h3 { font-size: 18px; line-height: 1.5; margin: 0; }
+@media (min-width: 640px) {
+  section { padding: 30px 34px 36px; }
+  .top { padding: 40px 34px 24px; }
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+h2 .n { font-size: 26px; font-weight: 800; line-height: 1; min-width: 22px; }
+h3 { font-size: 17px; line-height: 1.45; margin: 0; font-weight: 750; letter-spacing: -0.01em; }
 h1, h2, h3, legend, .btn, .play, .why { word-break: auto-phrase; }
 p { margin: 0 0 10px; }
-.sub { color: var(--sub); font-size: 14px; }
+.sub { color: var(--sub); font-size: 13.5px; line-height: 1.65; }
+
 button, input, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
-.btn { min-height: 46px; padding: 8px 16px; border: 1.5px solid var(--ink); background: transparent; border-radius: 6px; font-weight: 700; }
-.btn.main { background: var(--ink); color: var(--sheet); }
-.btn.quiet { border-color: var(--line); font-weight: 500; }
-.btn:disabled { opacity: .5; cursor: default; }
-.link { background: none; border: 0; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+button {
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+}
+button:active:not(:disabled) { transform: scale(0.985); }
+:focus-visible { outline: 2.5px solid var(--a); outline-offset: 2px; }
+
+/* 汎用ボタン・入力 */
+.btn {
+  min-height: 46px;
+  padding: 9px 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--sheet);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: var(--shadow-btn);
+}
+.btn:hover:not(:disabled) { background: var(--soft); border-color: var(--sub); }
+.btn.main {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
+.btn.main:hover:not(:disabled) { opacity: 0.9; }
+.btn.quiet { border-color: var(--line); font-weight: 600; box-shadow: none; }
+.btn:disabled { opacity: 0.42; cursor: default; box-shadow: none; }
+
+.link {
+  background: none;
+  border: 0;
+  padding: 8px 2px;
+  color: var(--a);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--a) 38%, transparent);
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.link:hover { text-decoration-color: var(--a); }
+
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-input[type=text], input[type=number], textarea { width: 100%; min-height: 46px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--sheet); }
-input::placeholder, textarea::placeholder { color: var(--sub); opacity: .85; }
-textarea { min-height: 92px; resize: vertical; line-height: 1.6; }
-label.f { display: block; font-weight: 700; font-size: 15px; }
-label.f input, label.f textarea { font-weight: 400; margin-top: 4px; font-size: 16px; }
-/* 曲を選ぶ */
-.drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 10px; }
-.drop.on { border-color: var(--a); background: var(--a-soft); }
-.drop .btn.main { width: 100%; min-height: 56px; font-size: 18px; }
-.drop p { margin: 0; }
-.prog { height: 10px; background: var(--soft); border-radius: 5px; overflow: hidden; margin: 4px 0; }
-.prog i { display: block; height: 100%; width: 0; background: var(--a); }
-.err { color: var(--bad); font-weight: 700; margin: 12px 0 0; }
-.songs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-.songs button { border: 1.5px solid var(--line); background: transparent; border-radius: 6px; min-height: 44px; padding: 6px 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.songs button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
-/* 曲の流れ */
-.sum { font-size: 20px; line-height: 1.6; font-weight: 700; margin: 0 0 14px; text-wrap: pretty; }
-.big { display: flex; width: 100%; align-items: center; justify-content: center; gap: 12px; min-height: 56px; font-size: 18px; }
-.play::before, .big::before { content: ""; width: 0; height: 0; border-left: 13px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; flex: none; }
-.play.on::before, .big.on::before { width: 13px; height: 14px; border: 0; background: currentColor; }
-.map { position: relative; margin: 20px 0 6px; }
-.lane { position: relative; height: 32px; margin-top: 4px; }
-.lane::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted var(--line); }
-.lane button { position: absolute; top: 0; height: 32px; min-width: 32px; border: 0; border-radius: 4px; background: var(--mark); color: var(--mark-ink); font-weight: 800; padding: 0 8px; text-align: left; overflow: hidden; white-space: nowrap; }
-.lane button.on { box-shadow: 0 0 0 3px var(--ink); }
-.map svg { display: block; width: 100%; height: 64px; margin-top: 8px; }
-.map .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); pointer-events: none; }
-.scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
-/* ポイント */
-.pt { padding: 26px 0; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
-.pt h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 21px; }
-.pt .no { flex: none; width: 34px; height: 34px; border-radius: 4px; background: var(--mark); color: var(--mark-ink); font-weight: 800; font-size: 18px; display: grid; place-items: center; }
-.pt.weak .no { background: var(--soft); color: var(--sub); }
-.pick { font-size: 14px; font-weight: 700; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 8px; line-height: 1.7; }
-.mean { color: var(--sub); font-size: 14px; margin: 6px 0 12px; }
-.find { font-weight: 700; font-size: 17px; margin: 0 0 12px; text-wrap: pretty; }
-.spots { display: grid; gap: 8px; justify-items: start; margin: 0 0 14px; }
-.play { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; border: 0; border-radius: 6px; background: var(--mark); color: var(--mark-ink); font-weight: 700; padding: 6px 16px 6px 14px; font-variant-numeric: tabular-nums; text-align: left; line-height: 1.4; }
-.where { border-left: 5px solid var(--mark); padding: 2px 0 2px 10px; font-weight: 700; }
-.how { margin: 0 0 12px; }
-.sign { margin: 0; display: grid; grid-template-columns: minmax(7.5em, auto) 1fr; gap: 6px 12px; background: var(--soft); border-radius: 6px; padding: 12px 14px; font-size: 15px; }
-.sign dt { font-weight: 700; white-space: nowrap; } .sign dd { margin: 0; }
-.wr { display: grid; grid-template-columns: 8.2em 1fr 5.2em; gap: 10px; align-items: center; margin: 0 0 8px; } .wr span { font-weight: 700; line-height: 1.3; } .wr small { display: block; font-weight: 400; color: var(--sub); } .wr i { display: flex; justify-content: center; background: linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat, var(--a-soft); border-radius: 4px; height: 24px; } .wr b { background: var(--a); border-radius: 4px; opacity: .85; } .wr em { font-style: normal; } .at { display: inline-block; white-space: nowrap; margin-left: 8px; padding: 1px 8px; border-radius: 4px; background: var(--a-soft); font-weight: 700; }
-.fig { margin: 0 0 16px; } .fig svg { display: block; width: 100%; height: auto; max-width: 460px; } .fig text { font-size: 16px; fill: var(--sub); }
-.seg { display: flex; flex-wrap: wrap; gap: 8px; } .kind { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; } .kind legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--sub); } .seg button { min-height: 44px; min-width: 72px; padding: 4px 14px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; } .seg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); font-weight: 700; }
-.note { background: var(--soft); border-radius: 6px; padding: 14px 16px; margin: 0 0 16px; } .note p:last-child { margin: 0; }
-.blind { margin: 0 0 18px; padding: 14px 16px; border-left: 4px solid var(--sub); background: var(--a-soft); } .blind h3 { margin: 0 0 6px; font-size: 1rem; } .blind ul { margin: 0; padding-left: 1.2em; } .blind li { margin: 4px 0; } .blind p { margin: 8px 0 0; }
-.quick { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 18px; font-size: 15px; } .quick dt { color: var(--sub); white-space: nowrap; } .quick dd { margin: 0; }
-#more { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; } #more + .row { border-top: 0 !important; padding-top: 0 !important; }
-summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; cursor: pointer; }
-.quick .it { display: inline-block; margin-right: 14px; } .quick dt { padding-top: 3px; } .quick small { color: var(--sub); font-size: 13px; }
-.jump { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; text-align: left; line-height: 1.5; }
-.voice { list-style: none; margin: 0; padding: 0; } .voice li { border-top: 1px solid var(--line); padding: 10px 0; font-size: 15px; } .voice span { margin-left: 10px; }
-.pitch ul { list-style: none; margin: 0; padding: 0; } .pitch h4 { margin: 14px 0 4px; font-size: 15px; } .pitch li { display: grid; grid-template-columns: 8.6em 1fr; gap: 8px; align-items: center; font-size: 14px; line-height: 1.35; min-height: 28px; }
-.pitch .track { position: relative; height: 100%; min-height: 28px; background: linear-gradient(90deg, transparent calc(56.6% - .5px), var(--line) calc(56.6% - .5px), var(--line) calc(56.6% + .5px), transparent calc(56.6% + .5px)); } .pitch i { position: absolute; top: 8px; height: 12px; background: var(--a); min-width: 3px; } .pitch i.ov { opacity: .35; } .pitch i.fe { background: var(--mark); }
-.pitch em { position: absolute; font-style: normal; font-size: 13px; color: var(--sub); transform: translateX(-50%); } .pitch .spec .track { height: 84px; } .pitch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.inst { margin: 18px 0 0; } .inst .ih { font-weight: 700; margin: 0 0 8px; } .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .chip { min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; font-size: 15px; text-align: left; line-height: 1.5; font-variant-numeric: tabular-nums; } button.chip.on { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
-.steps li[aria-current] { font-weight: 700; background: var(--mark); color: var(--mark-ink); border-radius: 6px; padding: 6px 10px; margin-left: -10px; } .ck { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; } .ck input { width: 20px; height: 20px; margin: 3px 0 0; flex: none; } .ck small { display: block; } #tabOff { display: block; margin-top: 8px; } .lic { margin: 0; padding: 18px 20px 24px; border-top: 1px solid var(--line); } @media (min-width: 640px) { .lic { padding: 18px 32px 28px; } } .lic pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
-.steps { margin: 0 0 16px; padding-left: 1.5em; } .steps li { margin: 8px 0; } a.play, a.chip { color: inherit; text-decoration: none; display: inline-flex; align-items: center; } a.play { color: var(--mark-ink); } a.chip { gap: 6px; }
-.list { margin: 8px 0 0; padding-left: 1.2em; } .list li { margin: 6px 0; }
-.vals { margin: 0; } .vals dt { font-weight: 700; border-top: 1px solid var(--line); padding-top: 10px; } .vals dd { margin: 2px 0 12px; }
-/* 再生中の帯 */
-.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--sheet); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 5; }
-.bar .in { max-width: 728px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
-.bar .t { flex: 1; min-width: 0; line-height: 1.5; } .bar .t b { display: block; } .bar .t span { font-size: 14px; font-variant-numeric: tabular-nums; }
-.bar .btn { border-color: currentColor; white-space: nowrap; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 10px 16px; z-index: 6; width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 14px; align-items: center; }
-.toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 36px; white-space: nowrap; }
-@media (min-width: 640px) { .pt .body { padding-left: 46px; } }
+
+input[type=text], input[type=number], textarea {
+  width: 100%;
+  font-size: 16px; /* 16px より小さいと、iPhone で入力時に画面が拡大される */
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input[type=text]:focus, input[type=number]:focus, textarea:focus {
+  outline: none;
+  border-color: var(--a);
+  box-shadow: 0 0 0 3px var(--a-soft);
+}
+input::placeholder, textarea::placeholder { color: var(--sub); opacity: 0.72; }
+textarea { min-height: 96px; resize: vertical; line-height: 1.65; }
+label.f { display: block; font-weight: 700; font-size: 14px; color: var(--ink); }
+label.f input, label.f textarea { font-weight: 400; margin-top: 6px; font-size: 16px; }
+
 /* 「曲の聴きどころ」と「機材の感想を書く」の切り替え */
-.view { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border-bottom: 1px solid var(--line); }
-.view button { min-height: 52px; background: none; border: 0; border-bottom: 4px solid transparent; padding: 4px 4px 0; line-height: 1.3; font-weight: 700; color: var(--sub); } .view button[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
-.view button:focus-visible { outline-offset: -4px; } .view small { display: block; font-size: 13px; line-height: 1.2; font-weight: 500; white-space: nowrap; } .view + section { border-top: 0; } @media (min-width: 800px) { .view { border-radius: 6px 6px 0 0; } }
-.view:not([hidden]) ~ #res { scroll-margin-top: 52px; } .view:not([hidden]) ~ #res .pt { scroll-margin-top: 60px; }
-/* 感想 */
-.bar:not([hidden]) + .toast { bottom: calc(var(--bar, 84px) + 12px); }      /* 再生の帯が出ている間は、知らせをその上に出す */
-.rv { padding: 22px 0; border-top: 1px solid var(--line); } .rv h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; } .rv .how { margin: 4px 0 12px; } #rvItems { margin-top: 22px; border-bottom: 1px solid var(--line); }
-.hot { font-size: 14px; font-weight: 700; border-radius: 4px; padding: 0 8px; line-height: 1.8; background: var(--mark); color: var(--mark-ink); } .dim { font-size: 14px; font-weight: 700; border-radius: 4px; padding: 0 8px; line-height: 1.8; background: var(--soft); color: var(--sub); }
-.ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; font-size: 14px; line-height: 1.45; margin-bottom: 6px; } .ends span:nth-child(2) { color: var(--sub); } .ends span:last-child { text-align: right; }
-.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .five button { min-height: 48px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; font-weight: 700; font-size: 17px; } .five button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
-.rv .now { margin: 6px 0 12px; font-size: 15px; } .rv .chips { margin: 0; } .term { background: var(--soft); border-radius: 6px; padding: 12px 14px; margin: 10px 0 0; font-size: 15px; } .term h4 { margin: 0 0 6px; font-size: 16px; } .term dl { margin: 0; } .term dt { font-weight: 700; } .term dd { margin: 0 0 6px; }
-@media (min-width: 640px) { .term dl { display: grid; grid-template-columns: 11.5em 1fr; gap: 4px 12px; } .term dd { margin: 0; } }
-#rvOut { background: var(--soft); margin-bottom: 12px; } #rvTerms { border-top: 1px solid var(--line); margin-top: 18px; } #rvTips { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 14px 0 18px; }
+.view {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  background: var(--sheet-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.view button {
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 6px 8px;
+  line-height: 1.3;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.view button:hover:not([aria-current]) { color: var(--ink); background: var(--soft); }
+.view button[aria-current] {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--line);
+  box-shadow: var(--shadow-btn);
+}
+.view button:focus-visible { outline-offset: -3px; }
+.view small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--a);
+  white-space: nowrap;
+}
+.view + section { border-top: 0; }
+@media (min-width: 800px) { .view { border-radius: 18px 18px 0 0; } }
+.view:not([hidden]) ~ #res { scroll-margin-top: 62px; }
+.view:not([hidden]) ~ #res .pt { scroll-margin-top: 68px; }
+
+/* 曲を選ぶ */
+.drop {
+  border: 1.5px dashed var(--line-strong);
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.drop.on { border-color: var(--a); background: var(--a-soft); }
+.drop .btn.main { width: 100%; min-height: 54px; font-size: 16.5px; border-radius: 12px; }
+.drop p { margin: 0; }
+.prog { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
+.prog i { display: block; height: 100%; width: 0; background: var(--a); border-radius: 999px; transition: width 0.15s ease; }
+.err {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 26%, transparent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 14.5px;
+  margin: 14px 0 0;
+}
+
+.songs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.songs button {
+  border: 1px solid var(--line-strong);
+  background: var(--sheet);
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 14px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.songs button:hover { background: var(--soft); }
+.songs button[aria-pressed=true] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+}
+
+/* 曲の流れ */
+.sum {
+  font-size: 19px;
+  line-height: 1.6;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+.big {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 54px;
+  font-size: 16.5px;
+  border-radius: 12px;
+}
+.play::before, .big::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 11px solid currentColor;
+  border-top: 6.5px solid transparent;
+  border-bottom: 6.5px solid transparent;
+  flex: none;
+}
+.play.on::before, .big.on::before {
+  width: 11px;
+  height: 12px;
+  border: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.map {
+  position: relative;
+  margin: 22px 13px 6px;
+  padding: 13px 0 7px;
+  isolation: isolate;
+}
+/* 枠は飾りとして外へ広げる。.map に左右の余白や枠線を付けると、再生中の縦線の位置がずれる */
+.map::before {
+  content: "";
+  position: absolute;
+  inset: 0 -13px;
+  z-index: -1;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.lane { position: relative; height: 28px; margin-top: 4px; }
+.lane:first-child { margin-top: 0; }
+.lane::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dashed var(--line-strong);
+}
+.lane button {
+  position: absolute;
+  top: 0;
+  height: 28px;
+  min-width: 28px;
+  border: 1px solid var(--mark-border);
+  border-radius: 6px;
+  background: var(--mark-soft);
+  color: var(--mark-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 0 7px;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.lane button:hover { background: var(--mark); color: #1f1300; border-color: var(--mark); }
+.lane button.on {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--mark);
+}
+.map svg { display: block; width: 100%; height: 60px; margin-top: 10px; }
+.map .head {
+  position: absolute;
+  top: 8px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--a);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 13px;
+  font-size: 12.5px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ポイント（聴きどころ各項目） */
+.pt { padding: 26px 0; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+.pt h3 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 19px; }
+.pt .no {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--mark-soft);
+  border: 1px solid var(--mark-border);
+  color: var(--mark-ink);
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.pt.weak .no { background: var(--soft); border-color: var(--line); color: var(--sub); }
+.pick {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mark-ink);
+  background: var(--mark-soft);
+  border: 1px solid var(--mark-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.5;
+}
+.mean { color: var(--sub); font-size: 13.5px; margin: 6px 0 12px; }
+.find { font-weight: 700; font-size: 16px; margin: 0 0 12px; text-wrap: pretty; }
+.spots { display: grid; gap: 8px; justify-items: start; margin: 0 0 14px; }
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid var(--mark-border);
+  border-radius: 999px;
+  background: var(--mark-soft);
+  color: var(--mark-ink);
+  font-weight: 700;
+  font-size: 14.5px;
+  padding: 7px 18px 7px 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  line-height: 1.4;
+}
+.play:hover { background: var(--mark); border-color: var(--mark); color: #1f1300; }
+.play.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.where {
+  border-left: 3px solid var(--mark);
+  padding: 3px 0 3px 12px;
+  font-weight: 700;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+.how { margin: 0 0 12px; font-size: 15px; }
+
+.sign {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(7.5em, auto) 1fr;
+  gap: 8px 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 14.5px;
+}
+.sign dt { font-weight: 700; white-space: nowrap; color: var(--ink); }
+.sign dd { margin: 0; color: var(--sub); }
+
+/* 図・グラフ */
+.wr { display: grid; grid-template-columns: 8.2em 1fr 5.2em; gap: 10px; align-items: center; margin: 0 0 9px; font-size: 14.5px; }
+.wr span { font-weight: 700; line-height: 1.3; }
+.wr small { display: block; font-weight: 400; font-size: 12px; color: var(--sub); }
+.wr i {
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1.5px 100% no-repeat, var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  height: 20px;
+  padding: 2px;
+}
+.wr b { background: var(--a); border-radius: 999px; opacity: 0.88; }
+.wr em { font-style: normal; font-size: 13.5px; color: var(--sub); text-align: right; }
+.at {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--a-soft);
+  color: var(--a);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.fig { margin: 0 0 16px; }
+.fig svg { display: block; width: 100%; height: auto; max-width: 460px; }
+.fig text { font-size: 15px; fill: var(--sub); }
+
+/* セグメントボタン・ノート・ブラインド枠 */
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.kind { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.kind legend { padding: 0; margin-bottom: 8px; font-size: 13.5px; font-weight: 600; color: var(--sub); }
+.seg button {
+  min-height: 42px;
+  min-width: 72px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--sheet);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.seg button:hover { background: var(--soft); color: var(--ink); }
+.seg button[aria-pressed=true] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+}
+
+.note {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  font-size: 14.5px;
+}
+.note p:last-child { margin: 0; }
+
+.blind {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--a) 22%, var(--line));
+  border-left: 3.5px solid var(--a);
+  border-radius: 12px;
+  background: var(--a-soft);
+  font-size: 14.5px;
+}
+.blind h3 { margin: 0 0 6px; font-size: 15px; }
+.blind ul { margin: 0; padding-left: 1.25em; }
+.blind li { margin: 4px 0; }
+.blind p { margin: 8px 0 0; }
+
+.quick {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  padding: 12px 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.quick dt { color: var(--sub); white-space: nowrap; font-weight: 700; padding-top: 3px; }
+.quick dd { margin: 0; }
+.quick .it { display: inline-block; margin-right: 14px; }
+.quick small { color: var(--sub); font-size: 12.5px; }
+.jump {
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  color: var(--a);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--a) 35%, transparent);
+  text-underline-offset: 3px;
+  text-align: left;
+  line-height: 1.5;
+}
+.jump:hover { text-decoration-color: var(--a); }
+
+/* アコーディオン（details / summary） */
+#more { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+#more + .row { border-top: 0 !important; padding-top: 0 !important; }
+summary {
+  min-height: 54px;
+  padding: 14px 4px;
+  font-size: 16.5px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--sub);
+  border-bottom: 2px solid var(--sub);
+  transform: rotate(45deg);
+  transition: transform 0.18s ease;
+  flex: none;
+  margin-right: 6px;
+}
+details[open] > summary::after { transform: rotate(-135deg); }
+
+.voice { list-style: none; margin: 0; padding: 0; }
+.voice li { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14.5px; }
+.voice span { margin-left: 10px; }
+
+.pitch ul { list-style: none; margin: 0; padding: 0; }
+.pitch h4 { margin: 16px 0 6px; font-size: 14px; color: var(--sub); }
+.pitch li { display: grid; grid-template-columns: 8.6em 1fr; gap: 8px; align-items: center; font-size: 13.5px; line-height: 1.35; min-height: 28px; }
+.pitch .track {
+  position: relative;
+  height: 100%;
+  min-height: 28px;
+  background: linear-gradient(90deg, transparent calc(56.6% - .5px), var(--line) calc(56.6% - .5px), var(--line) calc(56.6% + .5px), transparent calc(56.6% + .5px));
+}
+.pitch i { position: absolute; top: 8px; height: 11px; border-radius: 999px; background: var(--a); min-width: 4px; }
+.pitch i.ov { opacity: 0.3; }
+.pitch i.fe { background: var(--mark); }
+.pitch em { position: absolute; font-style: normal; font-size: 12px; color: var(--sub); transform: translateX(-50%); }
+.pitch .spec .track { height: 84px; }
+.pitch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* 楽器・用語チップ */
+.inst { margin: 20px 0 0; }
+.inst .ih { font-weight: 700; font-size: 14.5px; margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+.chip {
+  min-height: 40px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--sheet);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+button.chip:hover, a.chip:hover { background: var(--soft); border-color: var(--sub); }
+button.chip.on, button.chip[aria-expanded=true] {
+  background: var(--mark-soft);
+  color: var(--mark-ink);
+  border-color: var(--mark-border);
+  font-weight: 700;
+}
+
+.steps { margin: 0 0 16px; padding-left: 1.4em; font-size: 14.5px; }
+.steps li { margin: 8px 0; }
+.steps li[aria-current] {
+  font-weight: 700;
+  background: var(--mark-soft);
+  color: var(--mark-ink);
+  border: 1px solid var(--mark-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-left: -10px;
+}
+
+.ck {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.ck input {
+  width: 19px;
+  height: 19px;
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: var(--a);
+}
+.ck small { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
+#tabOff { display: block; margin-top: 8px; }
+
+.lic { margin: 0; padding: 14px 20px 22px; border-top: 1px solid var(--line); }
+@media (min-width: 640px) { .lic { padding: 14px 34px 26px; } }
+.lic pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.72rem; color: var(--sub); }
+
+a.play, a.chip { color: inherit; text-decoration: none; display: inline-flex; align-items: center; }
+a.play { color: var(--mark-ink); }
+a.chip { gap: 6px; }
+.list { margin: 8px 0 0; padding-left: 1.25em; font-size: 14.5px; }
+.list li { margin: 6px 0; }
+.vals { margin: 0; font-size: 14.5px; }
+.vals dt { font-weight: 700; border-top: 1px solid var(--line); padding-top: 12px; }
+.vals dd { margin: 4px 0 14px; }
+
+/* 再生中のフローティング帯＆トースト */
+.bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 736px;
+  margin: 0 auto;
+  background: var(--bar-bg);
+  color: var(--bar-ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-float);
+  z-index: 5;
+}
+.bar .in { display: flex; align-items: center; gap: 14px; }
+.bar .t { flex: 1; min-width: 0; line-height: 1.45; }
+.bar .t b { display: block; font-size: 14.5px; }
+.bar .t span { font-size: 13px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.bar .btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--bar-ink);
+  white-space: nowrap;
+  box-shadow: none;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+.bar .btn:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.45); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--bar-bg);
+  color: var(--bar-ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 999px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+  z-index: 6;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.toast button {
+  background: none;
+  border: 0;
+  color: var(--mark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.bar:not([hidden]) + .toast { bottom: calc(var(--bar, 80px) + 24px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 640px) { .pt .body { padding-left: 42px; } }
+
+/* 感想セクション */
+.rv { padding: 24px 0; border-top: 1px solid var(--line); }
+.rv h3 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 18px; }
+.rv .how { margin: 5px 0 14px; color: var(--sub); font-size: 14.5px; }
+#rvItems { margin-top: 22px; border-bottom: 1px solid var(--line); }
+
+.hot, .dim {
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.5;
+}
+.hot { background: var(--mark-soft); border: 1px solid var(--mark-border); color: var(--mark-ink); }
+.dim { background: var(--soft); border: 1px solid var(--line); color: var(--sub); }
+
+.ends {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.ends span:nth-child(2) { opacity: 0.75; }
+.ends span:last-child { text-align: right; }
+
+.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.five button {
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  font-weight: 750;
+  font-size: 16.5px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-btn);
+}
+.five button:hover { background: var(--soft); border-color: var(--sub); }
+.five button[aria-pressed=true] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.rv .now { margin: 8px 0 12px; font-size: 14.5px; }
+.rv .chips { margin: 0; align-items: center; }
+
+.term {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--a);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0 0;
+  font-size: 14.5px;
+}
+.term h4 { margin: 0 0 8px; font-size: 15.5px; }
+.term dl { margin: 0; }
+.term dt { font-weight: 700; color: var(--ink); }
+.term dd { margin: 0 0 8px; color: var(--sub); }
+.term dd:last-child { margin-bottom: 0; }
+@media (min-width: 640px) {
+  .term dl { display: grid; grid-template-columns: 11em 1fr; gap: 6px 14px; }
+  .term dd { margin: 0; }
+}
+
+#rvOut {
+  background: var(--soft);
+  border-color: var(--line);
+  margin-bottom: 12px;
+  line-height: 1.75;
+}
+#rvTerms { border-top: 1px solid var(--line); margin-top: 20px; }
+#rvTips { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 16px 0 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  button, .prog i, summary::after { transition: none; }
+  button:active:not(:disabled) { transform: none; }
+}
 </style>
 </head>
 <body>
@@ -843,7 +1601,7 @@ let G = [], Qk = [];                                                   // 今の
 function render() {
   const s = song(); off = s && s.off || 0; G = s ? guide(s.m, kindOf(s)) : []; Qk = s ? quirks(s.m, kindOf(s)) : []; Keep.look(); Review.draw();
   $('songs').hidden = S.songs.length < 2; $('songs').innerHTML = S.songs.map((x) => `<button type="button" data-song="${x.id}" aria-pressed="${x.id === S.cur}">${esc(x.title)}</button>`).join('');
-  $('songTools').hidden = !s; $('delOne').textContent = S.songs.length < 2 ? '読み込んだ曲を消す' : '選んでいる曲を消す'; $('delAll').hidden = S.songs.length < 2;
+  $('songTools').hidden = !s; $('delOne').textContent = S.songs.length < 2 ? '読み込んだ曲を消す' : '選んでいる曲を消す'; $('delAll').hidden = S.songs.length < 2; if (S.songs.length < 2) disarm();
   $('pick').textContent = s ? '別の曲を読み込む' : '曲を読み込む'; $('res').hidden = !s || Review.shown(); $('sample').hidden = $('about').hidden = !!s; if (!s) return;
   const can = urls.has(s.id), open = $('more') && $('more').open; let h = `<h2 style="overflow-wrap:anywhere">${esc(s.title)}</h2><p class="sum">${summary(s.m, kindOf(s))}</p>${quick()}`;
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
@@ -858,7 +1616,7 @@ function render() {
 // 使われていそうな楽器。0.4 以上は「はっきり」、0.2 以上は「たぶん」
 function instOf(s) { const r = s.inst; if (!r) return []; return YN.groups.filter(([k]) => k !== 'sing' && k !== 'vox' && r[k] && r[k].m >= (k === 'choir' ? .25 : .2) && !(k === 'harp' && r.piano && r.piano.p >= .3)).map(([k, n]) => ({ k, n, sure: r[k].m >= .4, m: r[k].m, spot: sp([r[k].a, r[k].b], `${n}が目立つ所`, `${n}の音を探して、追いかけてください。`) })).sort((a, b) => b.m - a.m).slice(0, 7); }
 const warm = () => { if (!Y_W && !yn) yload().catch(() => {}); };      // 先に読み始めておく
-function instHtml(s, can) { if (!s.inst) return s.miss ? '<div class="inst"><p class="ih">使われていそうな楽器（推測）</p><p class="sub">楽器と声の広さを調べるデータを読み込めなかったので、この 2 つは出していません。通信できる所で、曲をもう一度読み込んでください。</p></div>' : ''; const L = instOf(s);
+function instHtml(s, can) { if (!s.inst) return s.miss ? '<div class="inst"><p class="ih">使われていそうな楽器（推測）</p><p class="sub">楽器と声の広さを調べるデータを読み込めなかったので、この 2 つは出していません。通信できる所で、曲をもう一度読み込んでください。</p></div>'.replace(/楽器と声の.*ください。/, (x) => (s.miss === 'net' ? 'このブラウザでは、楽器と声の広さを調べられませんでした。ほかの項目は、そのまま使えます。' : x)) : ''; const L = instOf(s);
   return `<div class="inst"><p class="ih">使われていそうな楽器（推測）</p>${L.length ? `<div class="chips">${L.map((x, i) => (s.yt ? `<a class="chip" href="${ytAt(x.spot.a)}" target="_blank" rel="noopener"><b>${x.n}</b> ${x.sure ? 'はっきり' : 'たぶん'} ${at(x.spot.a)}〜${atOf(s, x.k) ? `<span class="at">${atOf(s, x.k)}</span>` : ''}</a>` : can ? `<button type="button" class="chip" data-play="inst" data-i="${i}"><b>${x.n}</b> ${x.sure ? 'はっきり' : 'たぶん'} ${at(x.spot.a)}〜${atOf(s, x.k) ? `<span class="at">${atOf(s, x.k)}</span>` : ''}</button>` : `<span class="chip"><b>${x.n}</b> ${x.sure ? 'はっきり' : 'たぶん'} ${at(x.spot.a)}〜${atOf(s, x.k) ? `<span class="at">${atOf(s, x.k)}</span>` : ''}</span>`)).join('')}</div><p class="sub">${s.yt ? '押すと、動画のその場面が開きます。' : can ? '押すと、その楽器が目立つ所を鳴らします。' : ''}ここに出ない楽器も、使われていることがあります。${L.some((x) => atOf(s, x.k)) ? '色の付いた言葉は、その楽器がはっきり聞こえる所での横の広さです。' : ''}</p>` : '<p class="sub">音が重なっていて、楽器を聞き分けられませんでした。</p>'}</div>`; }
 const voiceless = () => { const s = song(); return kindOf(s) === 'song' && s.inst && !flat(s.m) && !s.m.vw; };
 const blind = () => G.filter((p) => p.weak).map((p) => [p.name, p.none ? p.none + '。' : p.find]).concat(voiceless() ? [['声の広さ', '声がほかの音と重なっていて、読み取れませんでした。']] : []);
@@ -967,12 +1725,12 @@ const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'au
 // 圧縮すると、つぶれた山が少し戻る量 (dB)。同じ曲を圧縮して測った実測から決めた。m4a は、圧縮していない ALAC もあるので大きさで見分ける
 const packShift = (meta, blob, dur) => { if (meta.tab) return 1.2; const e = (/\.(\w+)$/.exec(meta.file || '') || [])[1], k = String(e).toLowerCase(); return k === 'mp3' ? .3 : k === 'ogg' || k === 'opus' ? 1.2 : k === 'aac' || (k === 'm4a' && blob && blob.size * 8 / dur < 5e5) ? .9 : 0; };
 async function run(getBlob, meta) {          // getBlob: 音源ファイルか、取り込みずみの AudioBuffer を返す
-  if (busy) return; if (cap) return toast('タブの音を取り込んでいます。先に「やめる」か「ここまでで測る」を押してください。'); busy = true; warm(); fail(''); stop(); $('pick').disabled = $('sample').disabled = $('tabOpen').disabled = $('tabGo').disabled = true; $('progress').hidden = false; $('pbar').style.width = '3%'; $('ptext').textContent = '曲を開いています'; let ok = false;
+  if (busy) return toast('今、ほかの曲を調べています。終わってから、もう一度選んでください。'); if (cap) return toast('タブの音を取り込んでいます。先に「やめる」か「ここまでで測る」を押してください。'); busy = true; warm(); fail(''); stop(); $('pick').disabled = $('sample').disabled = $('tabOpen').disabled = $('tabGo').disabled = true; $('progress').hidden = false; $('pbar').style.width = '3%'; $('ptext').textContent = '曲を開いています'; let ok = false;
   try {
     let buf, blob; try { blob = await getBlob(); if (blob instanceof AudioBuffer) { buf = blob; blob = null; } else buf = await new OfflineAudioContext(2, 1, SR).decodeAudioData(await blob.arrayBuffer()); } catch (e) { fail('この曲を開けませんでした。ブラウザが対応していない形式か、長すぎる可能性があります。WAV か MP3 に変えて試してください。'); return; }
     if (buf.length < SR * 3) { fail('曲が短すぎます。3 秒以上の曲を選んでください。'); return; }
     $('ptext').textContent = '聴きどころを探しています'; let bar = 0, miss = false; const m = await measure(buf, (p) => { bar = Math.max(bar, p); $('pbar').style.width = Math.round(5 + bar * 70) + '%'; });      // 棒を戻さない
-    if (!Y_W && !yn) { $('ptext').textContent = '楽器を調べるデータを読み込んでいます（最初の 1 回だけ）'; await yload().catch(() => { miss = true; }); } $('ptext').textContent = '楽器を聞き分けています'; const inst = miss ? null : m.songLoud < -65 ? null : await hearInstruments(buf, (p) => { $('pbar').style.width = Math.round(75 + p * 25) + '%'; }, flat(m)); buf = null;
+    if (!Y_W && !yn) { $('ptext').textContent = '楽器を調べるデータを読み込んでいます（最初の 1 回だけ）'; await yload().catch(() => { miss = true; }); } $('ptext').textContent = '楽器を聞き分けています'; const inst = miss ? null : m.songLoud < -65 ? null : await hearInstruments(buf, (p) => { $('pbar').style.width = Math.round(75 + p * 25) + '%'; }, flat(m)).catch((e) => { console.warn(e); return null; }); if (!inst && !miss) miss = 'net'; buf = null;
     if (m.songLoud < -65) { fail('このファイルには、ほとんど音が入っていません。別の曲を選んでください。'); return; }
     if (inst && inst.vw) { m.vw = inst.vw; delete inst.vw; } m.lossy = packShift(meta, blob, m.dur); const s = add({ miss, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: inst && inst.orch.p >= .28 ? 'orch' : inst && inst.piano.p >= .3 && inst.drum.m < .3 ? 'piano' : inst && inst.sing.m < .012 ? 'inst' : 'song', m, inst, ...meta }); drop(s.id); if (blob) urls.set(s.id, URL.createObjectURL(blob)); render(); ok = true;
   } catch (e) { console.error(e); fail('調べている途中で止まりました。もう一度選ぶか、別の曲で試してください。'); }
@@ -1013,8 +1771,8 @@ function tabFinish(c) {
   if (c.first < 0) { c.A = c.B = null; return fail('音が入ってきませんでした。動画が消音になっていないか、「タブの音声も共有する」がオンかを確かめてください。'); }
   const n = c.last - c.first; if (n < c.sr * 10) { c.A = c.B = null; return fail('取り込んだ音が短すぎます。10 秒以上流してください。'); }
   const buf = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: c.sr }); [c.A, c.B].forEach((q, ch) => { const d = buf.getChannelData(ch); let o = -c.first; for (const x of q) { const f = Math.max(0, -o), e = Math.min(4096, n - o); if (e > f) d.set(x.subarray(f, e), o + f); o += 4096; } }); c.A = c.B = null;
-  const d = new Date(), title = $('tabTitle').value.trim() || `タブの音（${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}）`, yt = ytId($('tabUrl').value), badUrl = !yt && !!$('tabUrl').value.trim();
-  document.title = '測っています…'; tabStep(3); return run(async () => { if (c.sr === SR) return buf; const o = new OfflineAudioContext(2, Math.round(n / c.sr * SR), SR), q = o.createBufferSource(); q.buffer = buf; q.connect(o.destination); q.start(); return o.startRendering(); }, { file: 'tab:' + (yt || title), title, tab: true, yt, late: c.wait < c.sr * .3, part: !!c.part }).then(() => { tabStep(-1); if ($('err').hidden) { $('tabTitle').value = ''; if (badUrl) toast('YouTube のリンクを読み取れなかったので、動画のその場面は開けません。リンクは欄に残してあります。'); else $('tabUrl').value = ''; } document.title = document.hidden ? '測り終わりました' : TITLE; });
+  const d = new Date(), title = $('tabTitle').value.trim() || `タブの音（${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}）`, yt = ytId($('tabUrl').value), badUrl = !yt && !!$('tabUrl').value.trim(), was = [$('tabTitle').value, $('tabUrl').value];
+  document.title = '測っています…'; tabStep(3); return run(async () => { if (c.sr === SR) return buf; const o = new OfflineAudioContext(2, Math.round(n / c.sr * SR), SR), q = o.createBufferSource(); q.buffer = buf; q.connect(o.destination); q.start(); return o.startRendering(); }, { file: 'tab:' + (yt || title), title, tab: true, yt, late: c.wait < c.sr * .3, part: !!c.part }).then(() => { tabStep(-1); if ($('err').hidden) { if ($('tabTitle').value === was[0]) $('tabTitle').value = ''; if ($('tabUrl').value !== was[1]) { /* 測る間に書いた次のリンクは残す */ } else if (badUrl) toast('YouTube のリンクを読み取れなかったので、動画のその場面は開けません。リンクは欄に残してあります。'); else $('tabUrl').value = ''; } document.title = document.hidden ? '測り終わりました' : TITLE; });
 }
 const TITLE = document.title; document.addEventListener('visibilitychange', () => { if (!document.hidden && document.title === '測り終わりました') document.title = TITLE; });
 const tabCan = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.AudioWorkletNode) && !/Android|iPhone|iPad|Firefox/.test(navigator.userAgent) && !(/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent));
@@ -1071,17 +1829,21 @@ $('file').onchange = (e) => { openFile(e.target.files[0]); e.target.value = ''; 
 for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('on'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('on'); });
 document.addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('on'); const f = e.dataTransfer.files[0], it = [...e.dataTransfer.items].find((x) => x.kind === 'file'), g = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null; if (f) Promise.resolve(g).catch(() => null).then((h) => openFile(f, h && h.kind === 'file' ? h : null)); });
+// 12 曲を超えたら古い曲から外す。keep は残す
+function fit(keep) { while (S.songs.length > 12) { const i = S.songs.findIndex((x) => x.id !== keep); drop(S.songs[i].id); S.songs.splice(i, 1); } if (!song()) S.cur = (S.songs[S.songs.length - 1] || { id: '' }).id; }
+// 消した曲の音とファイルの場所を手放す。「元に戻す」が消える 7 秒のあとに行う
+function letGo(ids) { setTimeout(() => { for (const id of ids) if (!S.songs.some((x) => x.id === id)) { drop(id); hdel(id); } Keep.retry(); }, 8000); }
 function removeSong(s) {
   const i = S.songs.indexOf(s), bring = Review.drop(s.id); Keep.drop(s.id); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render();
-  toast('曲を消しました。', '元に戻す', () => { bring(); S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); });
+  toast('曲を消しました。', '元に戻す', () => { bring(); S.songs.splice(i, 0, s); S.cur = s.id; fit(s.id); save(); render(); }); letGo([s.id]);
 }
 // 全部消すのは、まちがえて押さないように 2 回押してから
-let armT = 0; const disarm = () => { clearTimeout(armT); armT = 0; $('delAll').textContent = '全部消す'; };
+var armT = 0; function disarm() { clearTimeout(armT); armT = 0; $('delAll').textContent = '全部消す'; }
 $('delOne').onclick = () => { const s = song(); if (s) removeSong(s); };
 $('delAll').onclick = () => {
   if (!armT) { $('delAll').textContent = 'もう一度押すと、全部消します'; armT = setTimeout(disarm, 5000); return; }
   disarm(); const old = S.songs.slice(), cur = S.cur, bring = old.map((s) => Review.drop(s.id)); stop(); S.songs = []; S.cur = ''; old.forEach((s) => Keep.drop(s.id)); save(); render();
-  toast(`${old.length} 曲を消しました。元のファイルは、そのままです。`, '元に戻す', () => { bring.forEach((f) => f()); S.songs = old.concat(S.songs.filter((x) => !old.some((o) => o.id === x.id))).slice(-12); S.cur = cur; save(); render(); });
+  toast(`${old.length} 曲を消しました。元のファイルは、そのままです。`, '元に戻す', () => { bring.forEach((f) => f()); S.songs = old.concat(S.songs.filter((x) => !old.some((o) => o.id === x.id))); S.cur = cur; fit(cur); save(); render(); }); letGo(old.map((s) => s.id));
 };
 $('songs').onclick = (e) => { const b = e.target.closest('[data-song]'); if (b) { stop(); S.cur = b.dataset.song; save(); render(); } };
 $('res').addEventListener('click', async (e) => {
@@ -1096,7 +1858,7 @@ $('res').addEventListener('click', async (e) => {
 /* ---------- 読み込んだ曲を端末に残す (チェックを入れた人だけ)。次に開いたとき、選び直さずに鳴らせる。曲の判定には関わらない ---------- */
 const Keep = (() => {
   const OKEY = 'listening-guide-keep', DB = 'listening-guide-songs', MAX = 600e6;      // 合計がこれを超えたら、古い曲から消す
-  const have = new Map(), mute = new Set(), skip = new Map(), wait = new Set(); let on = false, line = Promise.resolve();      // have: 曲の id → { size, at, url }。skip: 残せなかった曲
+  const have = new Map(), mute = new Set(), skip = new Map(), wait = new Set(), hush = new Set(); let on = false, line = Promise.resolve();      // have: 曲の id → { size, at, url }。skip: 残せなかった曲
   const db = (mode, fn) => new Promise((ok, ng) => { const q = indexedDB.open(DB, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = q.onblocked = () => ng(q.error); q.onsuccess = () => { const d = q.result; try { const t = d.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); ng(t.error); }; } catch (e) { d.close(); ng(e); } }; });
   const next = (fn) => (line = line.then(fn).catch((e) => console.warn(e))), total = () => [...have.values()].reduce((a, x) => a + x.size, 0);
   const del = (id) => { have.delete(id); show(); return db('readwrite', (o) => o.delete(id)); };
@@ -1109,8 +1871,8 @@ const Keep = (() => {
     try {
       const b = await (await fetch(url)).blob(); if (had && had.size === b.size) { had.url = url; return; } if (b.size > MAX) throw new Error('大きすぎる');
       while (total() - (had ? had.size : 0) + b.size > MAX) await del([...have].filter(([k]) => k !== id).sort((x, y) => x[1].at - y[1].at)[0][0]);
-      const v = { b, size: b.size, at: Date.now() }; await db('readwrite', (o) => o.put(v, id)); if (!on || !S.songs.some((x) => x.id === id)) return del(id); have.set(id, { size: v.size, at: v.at, url }); show();
-    } catch (e) { console.warn(e); skip.set(id, url); toast('空きが足りないか、曲が大きすぎるので、この曲は端末に残せませんでした。'); }
+      const v = { b, size: b.size, at: Date.now() }; await db('readwrite', (o) => o.put(v, id)); if (!on || !S.songs.some((x) => x.id === id)) return del(id); have.set(id, { size: v.size, at: v.at, url }); hush.delete(id); show();
+    } catch (e) { console.warn(e); if (!S.songs.some((x) => x.id === id)) { hush.delete(id); return; } skip.set(id, url); if (!hush.delete(id)) toast('空きが足りないか、曲が大きすぎるので、この曲は端末に残せませんでした。'); }
   }
   // 画面を描くたびに呼ぶ: 新しい曲を残し、一覧から外れた曲を消す
   function look() {
@@ -1137,7 +1899,10 @@ const Keep = (() => {
     } catch (e) { console.warn(e); }
   }
   $('keepOn').onchange = (e) => set(e.target.checked);
-  return { look, init, drop: (id) => { if (have.has(id)) next(() => (S.songs.some((x) => x.id === id) ? 0 : del(id))); } };
+  // 別のタブでチェックを変えたら合わせる。外したときの消去は、変えたタブが行う
+  addEventListener('storage', (e) => { if (e.key !== OKEY || (e.newValue === '1') === on) return; on = !on; if (on) { skip.clear(); look(); } else have.clear(); show(); });
+  const retry = () => { if (!on || !skip.size) return; for (const id of skip.keys()) hush.add(id); skip.clear(); look(); };      // 曲を消して空きができたとき
+  return { look, init, retry, drop: (id) => { if (have.has(id)) next(() => (S.songs.some((x) => x.id === id) ? 0 : del(id))); } };
 })();
 
 /* ---------- 感想 (「オーディオ試聴ガイド＆レビュー作成」v2.4.1 から移したもの)。曲の判定には関わらない ---------- */
@@ -1741,13 +2506,13 @@ const Review = (() => {
       const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
       for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), noise: NOISE[r.noise] ? r.noise : '', ratings: good(r.ratings) };
       const f = d.free && typeof d.free === 'object' ? d.free : {};
-      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own: str(f.own), noise: NOISE[f.noise] ? f.noise : '', ratings: good(f.ratings) } };
+      R = { gear: str(d.gear), mode: d.mode === 'bullet' ? 'bullet' : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), noise: NOISE[f.noise] ? f.noise : '', ratings: good(f.ratings) } };
     } catch (e) { /* 読めないときは、白紙から始める */ }
   }
   function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
   // 今の曲の感想。一覧から外れた曲を読み込み直したときは、同じファイル名と長さの感想を引き継ぐ
   function get() {
-    if (solo()) { if (!used(R.free) && !R.free.title) R.free.gear = R.gear; return R.free; }
+    if (solo()) { if (!used(R.free) && !R.free.title && !R.free.own_gear) R.free.gear = R.gear; return R.free; }
     const s = song(); if (R.by[s.id]) return R.by[s.id];
     const k = Object.keys(R.by).find((id) => { const r = R.by[id]; return !S.songs.some((x) => x.id === id) && r.file === s.file && r.sample === !!s.sample && Math.abs(r.dur - s.m.dur) < .5; });
     if (k) { R.by[s.id] = R.by[k]; delete R.by[k]; put(); return R.by[s.id]; }
@@ -1802,7 +2567,7 @@ const Review = (() => {
     if ($('rvGear').value !== r.gear) $('rvGear').value = r.gear; if ($('rvOwn').value !== r.own) $('rvOwn').value = r.own;      // 書いている途中のカーソルを動かさない
     const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'noise', 'term', 'go', 'play'].find((k) => f.dataset[k]);
     $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + noiseHtml(r); mark(); out();
-    if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]`); if (b) b.focus({ preventScroll: true }); }
+    if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]${key === 'play' && f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
   }
   function out() {
     const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, noise: r.noise, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
@@ -1839,14 +2604,14 @@ const Review = (() => {
     const t = !$('tabRec').hidden ? '取り込み中' : !$('progress').hidden ? '調べています' : '', b = $('view').querySelector('[data-view="0"]'); b.innerHTML = '曲の聴きどころ' + (t ? `<small>${t}</small>` : '');
     if (shown && !$('err').hidden && $('err').textContent) toast($('err').textContent, '聴きどころへ', () => close(() => $('err').scrollIntoView({ block: 'center' })));
   }
-  const watch = new MutationObserver(state); for (const id of ['tabRec', 'progress', 'err']) watch.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+  const watch = new MutationObserver(state); for (const id of ['tabRec', 'progress', 'err']) watch.observe($(id), { attributes: true, attributeFilter: ['hidden'], childList: id === 'err' });
   const turn = () => { if (leaving) { leaving = false; return; } sync(hashed()); };      // leaving: 自分で戻したときは、もう切り替えずみ
   addEventListener('popstate', turn);
   $('view').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.view === '1') { if (shown) scrollTo({ top: 0, behavior: calm() }); else open_(); } else if (shown) close(); else scrollTo({ top: 0, behavior: calm() }); };
   // 曲を消すときに、感想も消す。返した関数を呼ぶと元に戻る
   function drop(id) { const r = R.by[id]; delete R.by[id]; put(); return () => { if (r) { R.by[id] = r; put(); } }; }
 
-  $('rvGear').oninput = (e) => { R.gear = e.target.value; edit((r) => { r.gear = R.gear; }); out(); };
+  $('rvGear').oninput = (e) => { R.gear = e.target.value; edit((r) => { r.gear = R.gear; if (r === R.free) r.own_gear = true; }); out(); };
   $('rvTitle').oninput = (e) => { edit((r) => { r.title = e.target.value; }); out(); };
   $('rvSolo').onclick = () => open_();
   $('rvOwn').oninput = (e) => { edit((r) => { r.own = e.target.value; }); out(); };
@@ -1889,7 +2654,19 @@ if (!Y_W && /^https?:$/.test(location.protocol)) {
     keep(); $('homeHow').textContent = ios ? '画面の「共有」ボタン（四角から矢印が出ている印）を押し、「ホーム画面に追加」を選んでください。' : /Android/.test(ua) ? 'ブラウザの右上のメニューを開き、「ホーム画面に追加」か「アプリをインストール」を選んでください。' : /Firefox/.test(ua) ? 'このブラウザではホームに追加できないことがあります。ブックマークに入れるか、Chrome か Edge で開いてください。' : 'アドレス欄の右にあるインストールの印を押してください。見当たらないときは、ブラウザのメニューから「アプリをインストール」を選んでください。'; $('homeHow').hidden = false; };
   $('homeNo').onclick = () => { $('home').hidden = true; try { localStorage.setItem('listening-guide-home', 'no'); } catch (e) { /* 保存できない */ } };
 }
-try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.songs)) S = d; render(); } catch (e) { S = { songs: [], cur: '' }; render(); }
+// 保存した曲を 1 曲ずつ確かめ、壊れた曲だけを外す
+function sound(s) {
+  try {
+    if (!s || typeof s.id !== 'string' || !/^[\w-]+$/.test(s.id) || typeof s.title !== 'string' || !(s.m.dur > 0) || !Array.isArray(s.m.env)) return false;
+    if (s.yt && (typeof s.yt !== 'string' || !/^[\w-]{11}$/.test(s.yt))) s.yt = ''; if (s.kind && !KINDS.some(([k]) => k === s.kind)) delete s.kind;
+    const k = kindOf(s); guide(s.m, k); quirks(s.m, k); summary(s.m, k); return true;
+  } catch (e) { return false; }
+}
+{
+  let n = 0; try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.songs)) { n = d.songs.length; S = { ...d, songs: d.songs.filter(sound) }; if (S.songs.length && !song()) S.cur = S.songs[S.songs.length - 1].id; } } catch (e) { /* 読めないときは、空から始める */ }
+  for (;;) { try { render(); break; } catch (e) { console.warn(e); if (!song()) { S = { songs: [], cur: '' }; render(); break; } S.songs = S.songs.filter((x) => x.id !== S.cur); S.cur = (S.songs[S.songs.length - 1] || { id: '' }).id; } }
+  if (n > S.songs.length) toast(`記録が壊れていた ${n - S.songs.length} 曲を、一覧から外しました。もう一度読み込んでください。`);
+}
 if (window.showOpenFilePicker) hinit();
 Keep.init();
 </script>
