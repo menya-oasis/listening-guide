@@ -883,6 +883,76 @@ a.chip { gap: 6px; }
   .term dd { margin: 0; }
 }
 
+/* 簡単レビューと本格レビューの切り替え。いちばん上に大きく出す */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.modes button { display: grid; gap: 3px; align-content: center; justify-items: center; min-height: 84px; padding: 12px 8px; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--sheet); box-shadow: var(--shadow-btn); text-align: center; line-height: 1.4; }
+.modes b { font-size: 18px; font-weight: 800; }
+.modes span { font-size: 12.5px; color: var(--sub); word-break: auto-phrase; }
+.modes button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.modes button[aria-pressed=true] span { color: inherit; opacity: 0.82; }
+@media (hover: hover) { .modes button:not([aria-pressed=true]):hover { background: var(--soft); border-color: var(--sub); } }
+
+/* 本格レビューの目次。長い欄の、どこにいても移れるように、上に貼り付ける */
+.toc { position: sticky; top: var(--view, 61px); z-index: 3; display: flex; align-items: center; gap: 8px; margin: 0 -20px 14px; padding: 7px 20px; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.toc[hidden] { display: none; }
+.rail { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail button { flex: none; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--sheet); color: var(--sub); font-size: 13.5px; font-weight: 600; }
+.rail button.done::after { content: "●"; margin-left: 5px; font-size: 8px; vertical-align: 2px; color: var(--mark); }
+.rail button[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.toc .go { flex: none; min-height: 40px; padding: 6px 11px; border: 0; border-radius: 999px; background: var(--a); color: var(--sheet); font-size: 13.5px; font-weight: 700; }
+#rvItems, #rvOutHead, #rvPro details, #rvPro, #rvWords { scroll-margin-top: calc(var(--view, 61px) + 66px) !important; }
+
+/* 本格レビューでは、1〜5 も詰めて並べる */
+.full .rv { padding: 14px 0; }
+.full .rv h3 { font-size: 16px; }
+.full .rv .how { margin: 2px 0 8px; font-size: 13px; line-height: 1.55; }
+.full .rv .ends { margin-bottom: 5px; font-size: 12.5px; }
+.full .rv .five button { min-height: 44px; }
+.full .rv .now { margin: 5px 0 0; font-size: 13.5px; }
+.full .rv .now:has(.sub) { display: none; }
+.full .rv .chips { margin-top: 7px; }
+.full .rv .chips .chip { min-height: 34px; padding: 3px 11px; font-size: 12.5px; }
+
+/* 言い方を選ぶ欄。目に留まるように、色のついた枠にする */
+#rvWords { margin: 18px 0 20px; padding: 0 16px; border: 2px solid var(--mark-border); border-radius: 14px; background: var(--mark-soft); scroll-margin-top: 78px; }
+#rvWords summary { padding: 14px 0; color: var(--mark-ink); }
+#rvWords summary small { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+#rvWords .sub { color: var(--ink); }
+
+/* 本格レビュー */
+#rvPro { border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+#rvPro details { border-top: 1px solid var(--line); scroll-margin-top: 78px; }
+#rvPro summary small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--mark-ink); }
+.pro { display: grid; gap: 14px; padding: 2px 0 24px; }
+.pro .ask { margin: 0 0 7px; font-size: 14px; font-weight: 700; }
+.pro .ask span { font-weight: 400; color: var(--sub); }
+.ask1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; align-content: start; gap: 5px 12px; }
+.ask1 .nm { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 700; }
+.ask1 .nm .link { padding: 6px 2px; min-height: 36px; font-size: 13px; }
+.ask1 .hint { flex: 1 1 100%; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--sub); }
+.ask1 .term { flex: 1 1 100%; margin: 6px 0 4px; }
+.ask1.v5 .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.ask1.v5 .seg button { padding: 6px 0; font-size: 12.5px; letter-spacing: -0.02em; }
+.s7 .ask { margin-bottom: 5px; }
+.s7 .ask b { margin-left: 10px; font-size: 13px; color: var(--mark-ink); }
+@media (min-width: 700px) {
+  .pro { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .pro > :not(.ask1), .pro > .v5, .vs > :not(.ask1, .s7), .vs > .wide { grid-column: 1 / -1; }
+  #rvWords .pro > [data-word] { grid-column: auto; }
+  .vs { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+}
+.pro .seg button { min-width: 0; padding: 6px 13px; }
+.pro textarea { min-height: 72px; }
+.seven { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.seven button { min-height: 44px; padding: 0; font-size: 15px; }
+.pro .now { margin: 6px 0 0; font-size: 14px; }
+.vs { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.vs[hidden] { display: none; }
+.vs .ask1 .seg { flex: 1 1 100%; }
+.vs .seg { display: grid; grid-template-columns: repeat(3, 1fr); }
+.vs .seg button { padding: 6px 4px; font-size: 13px; line-height: 1.3; word-break: auto-phrase; }
+
 #rvOut {
   background: var(--soft);
   border-color: var(--line);
@@ -958,11 +1028,15 @@ a.chip { gap: 6px; }
   <section id="res" aria-label="この曲の聴きどころ" hidden></section>
   <section id="rev" aria-label="機材の感想を書く" hidden>
     <h2 id="rvTop" tabindex="-1" style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">機材の感想を書く</h2>
+    <div class="modes" id="rvFull" role="group" aria-label="どちらで書くか"><button type="button" data-full="0"><b>簡単レビュー</b><span>1〜5 を選ぶだけ</span></button><button type="button" data-full="1"><b>本格レビュー</b><span>音域ごとに詳しく</span></button></div>
+    <p class="sub" id="rvFullText" style="margin:0 0 14px"></p>
+    <div class="toc" id="rvJump" hidden><div class="rail" role="group" aria-label="書く所へ移る"></div><button type="button" class="go" data-stop="out">レビュー ↓</button></div>
     <div class="seg" id="rvWho" role="group" aria-label="何について書くか" style="margin:10px 0 14px"><button type="button" data-solo="0">読み込んだ曲</button><button type="button" data-solo="1">曲なしで書く</button></div>
     <p class="find" id="rvSong" style="overflow-wrap:anywhere"></p>
     <div id="rvAgain" hidden><p class="sub" style="margin:0">今は、時間を押しても曲を鳴らせません。</p><button type="button" class="link" data-again>もう一度、鳴らせるようにする</button></div>
     <p id="rvLead"></p>
     <p class="sub">1〜5 は「どちら寄りか」で、点数ではありません。</p>
+    <details id="rvWords"><summary><span>言い方を自分に合わせる<small id="rvWordsNow"></small></span></summary><p class="sub" style="margin:0 0 14px">一度選ぶと、これからの感想も同じ言い方で書きます。変わるのは自動で作る文だけで、自分で書いた文はそのままです。<b>先に選ばなくても、感想は書けます。</b></p><div class="pro"></div></details>
     <details id="rvTips"><summary>機材を聴き比べるコツ</summary><ul class="list" style="margin:0 0 12px">
       <li><b>同じ曲の、同じ所で比べます。</b>読み込んだ曲なら、下の時間を押すと、その場所をくり返し鳴らせます。</li>
       <li><b>声やメロディの大きさをそろえます。</b>少し大きいだけでも、良い音に感じやすくなります。EQ や音質の補正は切ってください。</li>
@@ -973,13 +1047,19 @@ a.chip { gap: 6px; }
     </ul><p class="sub">長さ、順番、休み方、曲の選び方は、国際電気通信連合（ITU）の勧告 BS.1284-2 を参考に、ヘッドホンやイヤホンの試聴向けにまとめ直したものです。</p></details>
     <label class="f" id="rvTitleBox" style="margin-top:16px">曲名（書かなくてもかまいません）<input type="text" id="rvTitle" maxlength="120" autocomplete="off"></label>
     <label class="f" style="margin-top:16px">機種名（書かなくてもかまいません）<input type="text" id="rvGear" maxlength="80" autocomplete="off"></label>
+    <label class="f" id="rvEnvBox" style="margin-top:16px" hidden>つないだ機器（書かなくてもかまいません）<input type="text" data-t="env" maxlength="120" autocomplete="off" placeholder="例：DAC、アンプ、ケーブル"></label>
+    <label class="f" id="rvCondBox" style="margin-top:16px" hidden>どこで、どれくらい聴いた？（書かなくてもかまいません）<input type="text" data-t="cond" maxlength="120" autocomplete="off" placeholder="例：店で 15 分、自宅で 2 週間"></label>
+    <div class="pro" id="rvBasis" style="margin-top:16px;padding-bottom:0" hidden></div>
     <div id="rvItems"></div>
+    <div id="rvPro" hidden></div>
     <label class="f" style="margin-top:22px">いちばん印象に残った音は？<textarea id="rvOwn" maxlength="1000" placeholder="例：サビのシンバルが、思ったより近くで鳴った"></textarea></label>
     <p class="sub" style="margin:4px 0 22px">ひとことで大丈夫です。レビューの最初に入ります。</p>
-    <h3 style="margin-bottom:10px">レビュー</h3>
-    <div class="seg" role="group" aria-label="レビューの形" style="margin-bottom:10px"><button type="button" data-mode="prose">すっきり</button><button type="button" data-mode="story">読み物風</button><button type="button" data-mode="bullet">箇条書き</button></div>
+    <h3 id="rvOutHead" tabindex="-1" style="margin-bottom:10px">レビュー</h3>
+    <div class="seg" id="rvForm" role="group" aria-label="レビューの形" style="margin-bottom:10px"><button type="button" data-mode="prose">すっきり</button><button type="button" data-mode="story">読み物風</button><button type="button" data-mode="bullet">箇条書き</button></div>
     <textarea id="rvOut" readonly aria-label="できたレビュー"></textarea>
-    <div class="row"><button type="button" class="btn main" id="rvCopy">レビューをコピー</button><button type="button" class="link" id="rvClear">選択を消す</button></div>
+    <div class="row"><button type="button" class="btn main" id="rvCopy">レビューをコピー</button><button type="button" class="link" id="rvWordsGo">言い方を変える</button><button type="button" class="link" id="rvClear">選択を消す</button></div>
+    <div id="rvNext" style="margin-top:14px" hidden><p class="sub" style="margin:0 0 7px">ここを足すと、もっと伝わります。</p><div class="chips"></div></div>
+    <button type="button" class="link" id="rvMore">音域ごとの感想や、ほかの機種との比較も書く（本格レビュー）</button>
     <p class="sub" id="rvSaved" role="status" style="margin:8px 0 0"></p>
     <details id="rvTerms"><summary>用語集（28 語）</summary>
       <label class="f">言葉を探す<input type="text" inputmode="search" autocomplete="off" id="rvFind" placeholder="例：定位、ウォーム、こもり"></label>
@@ -1917,24 +1997,25 @@ const Review = (() => {
     {
       id: "space",
       name: "空間",
-      neutralSubject: "空間の広さ",
+      neutralSubject: "音場の広さ",
       guide: "音が頭の中で鳴るか、外へ広がるか。前後の奥行きを感じるか。",
+      guideFull: "音が頭の中で鳴るか、外へ広がるか。前後の奥行きは、下の「空間表現」で選べます。",
       leftLabel: "狭い・近い",
       centerLabel: "中間",
       rightLabel: "広い・遠い",
       scaleText: ["かなり狭い・近い", "やや狭い・近い", "中間", "やや広い・遠い", "かなり広い・遠い"],
       relatedTerms: ["soundstage", "externalization", "depth", "hall"],
       phrases: {
-        1: { mid: "空間はかなり狭く、", end: "空間はかなり狭い。" },
-        2: { mid: "空間は狭めで、", end: "空間は狭め。" },
-        4: { mid: "空間は広めで、", end: "空間は広め。" },
-        5: { mid: "空間はかなり広く、", end: "空間はかなり広い。" }
+        1: { mid: "音場はかなり狭く、", end: "音場はかなり狭い。" },
+        2: { mid: "音場は狭めで、", end: "音場は狭め。" },
+        4: { mid: "音場は広めで、", end: "音場は広め。" },
+        5: { mid: "音場はかなり広く、", end: "音場はかなり広い。" }
       },
       story: {
-        1: { mid: "かなり狭い空間の中で、", end: "空間はかなり狭く、音がすぐ近くに集まる。" },
-        2: { mid: "狭めの空間の中で、", end: "空間は狭めで、音が近くに集まる。" },
-        4: { mid: "広めの空間に、", end: "空間は広めで、音が外へ広がる。" },
-        5: { mid: "かなり広い空間に、", end: "空間はかなり広く、音が遠くまで広がる。" }
+        1: { mid: "かなり狭い音場の中で、", end: "音場はかなり狭く、音がすぐ近くに集まる。" },
+        2: { mid: "狭めの音場の中で、", end: "音場は狭めで、音が近くに集まる。" },
+        4: { mid: "広めの音場に、", end: "音場は広めで、音が外へ広がる。" },
+        5: { mid: "かなり広い音場に、", end: "音場はかなり広く、音が遠くまで広がる。" }
       }
     },
     {
@@ -1977,7 +2058,7 @@ const Review = (() => {
         5: { mid: "各音ははっきり分離して聴こえ、", end: "各音ははっきり分離して聴こえる。" }
       },
       story: {
-        1: { mid: "各音は一つに溶け合い、", end: "各音は一つに溶け合う。" },
+        1: { mid: "各音に一体感があり、", end: "各音に一体感がある。" },
         2: { mid: "各音はまとまって聴こえ、", end: "各音はまとまって聴こえる。" },
         4: { mid: "各音は分離して聴こえ、", end: "各音は分離して聴こえる。" },
         5: { mid: "各音ははっきり分離して聴こえ、", end: "各音ははっきり分離して聴こえる。" }
@@ -2001,11 +2082,11 @@ const Review = (() => {
         5: { mid: "バランスはかなり高音寄りで、", end: "バランスはかなり高音寄り。" }
       },
       story: {
-        1: { mid: "低音が大きく張り出し、", end: "低音が大きく張り出す。" },
+        1: { mid: "低音が強く出て、", end: "低音が強く出る。" },
         2: { mid: "低音が目立ち、", end: "低音が目立つ。" },
         3: { mid: "低音と高音は同じくらいの強さで鳴り、", end: "低音と高音は同じくらいの強さで鳴る。" },
         4: { mid: "高音が目立ち、", end: "高音が目立つ。" },
-        5: { mid: "高音が大きく張り出し、", end: "高音が大きく張り出す。" }
+        5: { mid: "高音が強く出て、", end: "高音が強く出る。" }
       }
     },
     {
@@ -2057,7 +2138,7 @@ const Review = (() => {
     {
       id: "dynamics",
       name: "強弱",
-      neutralSubject: "強弱",
+      neutralSubject: "[power.w]",
       guide: "小さい音と大きい音の差がどのくらい出るか。",
       leftLabel: "差が控えめ・均一",
       centerLabel: "中間",
@@ -2065,16 +2146,12 @@ const Review = (() => {
       scaleText: ["かなり均一・差が小さい", "やや差が控えめ", "中間", "やや差が大きい", "差がはっきり大きい"],
       relatedTerms: ["dynamics", "volume_match"],
       phrases: {
-        1: { mid: "強弱の差はかなり小さく、", end: "強弱の差はかなり小さい。" },
-        2: { mid: "強弱の差は小さめで、", end: "強弱の差は小さめ。" },
-        4: { mid: "強弱の差は大きめで、", end: "強弱の差は大きめ。" },
-        5: { mid: "強弱の差はかなり大きく、", end: "強弱の差はかなり大きい。" }
+        1: { mid: "[power.m1]、", end: "[power.e1]。" }, 2: { mid: "[power.m2]、", end: "[power.e2]。" },
+        4: { mid: "[power.m4]、", end: "[power.e4]。" }, 5: { mid: "[power.m5]、", end: "[power.e5]。" }
       },
       story: {
-        1: { mid: "強弱の差はとても小さく、", end: "強弱の差はとても小さい。" },
-        2: { mid: "強弱の差は控えめで、", end: "強弱の差は控えめ。" },
-        4: { mid: "強弱の差は大きめに出て、", end: "強弱の差は大きめに出る。" },
-        5: { mid: "強弱の差ははっきり出て、", end: "強弱の差ははっきり出る。" }
+        1: { mid: "[power.m1]、", end: "[power.e1]。" }, 2: { mid: "[power.m2]、", end: "[power.e2]。" },
+        4: { mid: "[power.m4]、", end: "[power.e4]。" }, 5: { mid: "[power.m5]、", end: "[power.e5]。" }
       }
     },
     {
@@ -2090,14 +2167,14 @@ const Review = (() => {
       phrases: {
         1: { mid: "立ち上がりはとてもゆったりしていて、", end: "立ち上がりはとてもゆったりしている。" },
         2: { mid: "立ち上がりはゆったりめで、", end: "立ち上がりはゆったりめ。" },
-        4: { mid: "立ち上がりは速めで、", end: "立ち上がりは速め。" },
-        5: { mid: "立ち上がりはとても速く、", end: "立ち上がりはとても速い。" }
+        4: { mid: "[speed.am]", end: "[speed.ae]。" },
+        5: { mid: "[speed.m5]", end: "[speed.e5]。" }
       },
       story: {
         1: { mid: "立ち上がりはとてもゆったりしていて、", end: "立ち上がりはとてもゆったりしている。" },
         2: { mid: "立ち上がりはゆったりしていて、", end: "立ち上がりはゆったりしている。" },
-        4: { mid: "立ち上がりは速く、", end: "立ち上がりは速い。" },
-        5: { mid: "立ち上がりはとても速く、", end: "立ち上がりはとても速い。" }
+        4: { mid: "[speed.cm]", end: "[speed.ce]。" },
+        5: { mid: "[speed.m5]", end: "[speed.e5]。" }
       }
     }
   ];
@@ -2371,13 +2448,13 @@ const Review = (() => {
       id: "edge",
       term: "解像感",
       category: "レビューの言葉",
-      short: "輪郭がくっきりして、細かく聴こえる印象。",
+      short: "音全体が明るく、くっきり見える印象。",
       where: { label: "聞く場所", text: "ギターの弦や、シンバルが鳴る場面。" },
       signs: [
-        { label: "くっきりしたサイン", text: "音のふちが立ち、写真の輪郭を強めたように聴こえる。" },
-        { label: "なめらかなサイン", text: "音のふちがやわらかく、となりの音へ自然につながる。" }
+        { label: "くっきりしたサイン", text: "音が明るく、細かい所まで見えるように感じる。" },
+        { label: "落ち着いたサイン", text: "音が暗めで、全体がおだやかに見える。" }
       ],
-      diff: "「解像度」は聴こえる情報の量、「解像感」はくっきりした印象。高音を強めるだけでも、解像感は上がる。"
+      diff: "「解像度」は聴こえる情報の量、「解像感」は音全体の見え方。およそ 3 kHz 以上が多いと音が明るくなり、聴こえる情報が増えていなくても、解像感は上がる。"
     },
     {
       id: "grain",
@@ -2442,7 +2519,30 @@ const Review = (() => {
   ];
 
   // おまけ。ここだけは良し悪しの評価なので、選んだ人の文章にだけ入れる。最初は「入れない」
-  const PRICE = { good: "優秀", fair: "標準的", poor: "物足りない" };
+  const PRICE = { good: "優秀", fair: "普通", poor: "物足りない" };
+
+  // 人によって好みが分かれる言い方。並べるのは、用語集の意味が同じものだけ（解像度と解像感、輪郭と粒立ちのような別のものは並べない）。最初のものが初めの設定で、選んだものは次の感想にも使う。w・n・and などは、文の中での形
+  const WORDS = {
+    clear: ['見通しの良さ（透明感）', [['透明感のある', { n: '透明感のある音', and: '透明感があり、', but: '透明感はあるが、', has: '透明感がある' }], ['見通しのよい', { n: '見通しのよい音', and: '見通しがよく、', but: '見通しはよいが、', has: '見通しがよい' }], ['クリア', { n: 'クリアな音', and: 'クリアで、', but: 'クリアだが、', has: 'クリアに聴こえる' }], ['澄んだ', { n: '澄んだ音', and: '澄んでいて、', but: '澄んでいるが、', has: '澄んでいる' }], ['濁りのない', { n: '濁りのない音', and: '濁りがなく、', but: '濁りはないが、', has: '濁りがない' }]]],
+    hard: ['硬めの音', [['硬め', { n: '硬めの音' }], ['硬質', { n: '硬質な音' }], ['当たりの硬い', { n: '当たりの硬い音' }]]],
+    soft: ['柔らかい音', [['柔らかい', { n: '柔らかい音' }], ['やさしい', { n: 'やさしい音' }], ['当たりの柔らかい', { n: '当たりの柔らかい音' }]]],
+    warm: ['暖かい音色', [['ウォーム', { n: 'ウォームな音色', like: 'ウォームな音', and: 'ウォームで' }], ['暖色系', { n: '暖色系の音色', like: '暖色系の音', and: '暖色系の' }], ['暖かい', { n: '暖かい音色', like: '暖かい音', and: '暖かく' }]]],
+    cool: ['冷たい音色', [['クール', { n: 'クールな音色' }], ['寒色系', { n: '寒色系の音色' }], ['涼しげ', { n: '涼しげな音色' }]]],
+    speed: ['速い立ち上がり', [['立ち上がりが速い', { am: '立ち上がりは速めで、', ae: '立ち上がりは速め', cm: '立ち上がりは速く、', ce: '立ち上がりは速い', m5: '立ち上がりはとても速く、', e5: '立ち上がりはとても速い' }], ['キレがある', { am: 'キレがあり、', ae: 'キレがある', cm: 'キレがあり、', ce: 'キレがある', m5: 'とてもキレがあり、', e5: 'とてもキレがある' }], ['スピード感がある', { am: 'スピード感があり、', ae: 'スピード感がある', cm: 'スピード感があり、', ce: 'スピード感がある', m5: 'とてもスピード感があり、', e5: 'とてもスピード感がある' }]]],
+    monitor: ['味付けを控えた音', [['モニター的', { n: 'モニター的な鳴り方' }], ['味付けの少ない', { n: '味付けの少ない鳴り方' }], ['自然', { n: '自然な鳴り方' }], ['素直', { n: '素直な鳴り方' }]]],
+    dark: ['明るくない音', [['暗め', { n: '暗めの音', and: '暗めで、' }], ['落ち着いた', { n: '落ち着いた音', and: '落ち着いていて、' }]]],
+    power: ['音の強弱', [['ダイナミックレンジ', { w: 'ダイナミックレンジ', m1: 'ダイナミックレンジはかなり狭く', e1: 'ダイナミックレンジはかなり狭い', m2: 'ダイナミックレンジは狭めで', e2: 'ダイナミックレンジは狭め', m4: 'ダイナミックレンジが広く', e4: 'ダイナミックレンジが広い', m5: 'ダイナミックレンジがかなり広く', e5: 'ダイナミックレンジがかなり広い' }], ['強弱の差', { w: '強弱の差', m1: '強弱の差はかなり小さく', e1: '強弱の差はかなり小さい', m2: '強弱の差は小さめで', e2: '強弱の差は小さめ', m4: '強弱の差が大きく', e4: '強弱の差が大きい', m5: '強弱の差がかなり大きく', e5: '強弱の差がかなり大きい' }], ['抑揚', { w: '抑揚', m1: '抑揚はかなり控えめで', e1: '抑揚はかなり控えめ', m2: '抑揚は控えめで', e2: '抑揚は控えめ', m4: '抑揚があり', e4: '抑揚がある', m5: 'とても抑揚があり', e5: 'とても抑揚がある' }], ['メリハリ', { w: 'メリハリ', m1: 'メリハリはかなり控えめで', e1: 'メリハリはかなり控えめ', m2: 'メリハリは控えめで', e2: 'メリハリは控えめ', m4: 'メリハリがあり', e4: 'メリハリがある', m5: 'とてもメリハリがあり', e5: 'とてもメリハリがある' }]]],
+    thin: ['厚くない中音', [['すっきり', { n: 'すっきりした音', and: 'すっきりしていて、' }], ['あっさり', { n: 'あっさりした音', and: 'あっさりしていて、' }], ['さらっと', { n: 'さらっとした音', and: 'さらっとしていて、' }], ['軽やか', { n: '軽やかな音', and: '軽やかで、' }]]],
+    tight: ['締まった低音', [['タイト', { n: 'タイトな低音' }], ['よく締まった', { n: 'よく締まった低音' }], ['引き締まった', { n: '引き締まった低音' }]]],
+    loose: ['ゆったりした低音', [['ゆったりした', { n: 'ゆったりした低音' }], ['ふくよか', { n: 'ふくよかな低音' }]]],
+    line: ['低音の粒立ち', [['1 音ずつ聴き取れる', { a: '細かいフレーズでも 1 音ずつ聴き取れる', b: '細かいフレーズはひと続きに聴こえる' }], ['粒立ちがよい', { a: '粒立ちがよい', b: '粒立ちは控えめ' }]]],
+    sink: ['低音の深さ', [['深く沈み込む', { a: '深く沈み込む', b: '沈み込みは浅い', c: '沈み込みも浅い' }], ['深い所まで沈む', { a: '深い所まで沈む', b: '深い所は控えめ', c: '深い所も控えめ' }], ['低い所まで伸びる', { a: '低い所まで伸びる', b: '低い所の伸びは控えめ', c: '低い所の伸びも控えめ' }]]],
+    space: ['広がりの呼び方', [['音場', { w: '音場' }], ['空間', { w: '空間' }]]],
+    mid: ['真ん中のとき', [['普通', { w: '普通' }], ['標準的', { w: '標準的' }]]]
+  };
+  let words = {}; const wordsUsed = new Set();                // words: 選んだ言い方。wordsUsed: 今の文章に出ているもの
+  const word = (k) => (WORDS[k][1].find((x) => x[0] === words[k]) || WORDS[k][1][0]), goodWords = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, v]) => Object.hasOwn(WORDS, k) && WORDS[k][1].some((y, i) => i && y[0] === v)));
+  const fill = (s) => s.replace(/\[(\w+)\.(\w+)\]/g, (m, k, f) => { wordsUsed.add(k); return word(k)[1][f]; }), tune = (s) => fill(s.replace(/音場/g, '[space.w]').replace(/普通/g, '[mid.w]'));      // 本人が書いた文には使わない
 
   function getBalanceShape(ratings) {
     if (ratings.band_balance !== 3 || !ratings.mid_presence) return "";
@@ -2456,7 +2556,9 @@ const Review = (() => {
     const shape = getBalanceShape(ratings), story = meta.style === "story", by = Object.fromEntries(items.map((x) => [x.id, x]));
     const has = (id) => !!ratings[id] && (ratings[id] !== 3 || (id === "band_balance" && !shape));
     const say = (id, form) => by[id][story ? "story" : "phrases"][ratings[id]][form];
-    const neutrals = items.filter((x) => ratings[x.id] === 3 && !has(x.id) && !(shape && (x.id === "band_balance" || x.id === "mid_presence")));
+    // 強弱はレビューで触れないことも多いので、「普通」のときは書かない。ほかに何も選んでいないときだけ書く
+    const quiet = items.some((x) => ratings[x.id] && x.id !== "dynamics");
+    const neutrals = items.filter((x) => ratings[x.id] === 3 && !has(x.id) && !(shape && (x.id === "band_balance" || x.id === "mid_presence")) && !(quiet && x.id === "dynamics"));
 
     const comment = (meta.comment || "").trim();
     if (!items.some((x) => ratings[x.id]) && !comment && !PRICE[meta.price]) {
@@ -2488,12 +2590,12 @@ const Review = (() => {
     }
     // 強弱と立ち上がり。片方だけが中央なら、同じ文の後ろに付ける
     const pair = ["dynamics", "transient"], one = neutrals.length === 1 && pair.includes(neutrals[0].id) && pair.find(has);
-    if (one) sentences.push(`${say(one, "mid")}${neutrals[0].neutralSubject}は標準的。`);
+    if (one) sentences.push(`${say(one, "mid")}${neutrals[0].neutralSubject}は普通。`);
     else {
       join(...pair);
-      if (neutrals.length === 1) sentences.push(`${neutrals[0].neutralSubject}は標準的。`);
-      else if (neutrals.length === 2) sentences.push(`${neutrals[0].neutralSubject}と${neutrals[1].neutralSubject}は、どちらも標準的。`);
-      else if (neutrals.length > 2) sentences.push(`${neutrals.map((x) => x.neutralSubject).join("、")}は、いずれも標準的。`);
+      if (neutrals.length === 1) sentences.push(`${neutrals[0].neutralSubject}は普通。`);
+      else if (neutrals.length === 2) sentences.push(`${neutrals[0].neutralSubject}と${neutrals[1].neutralSubject}は、どちらも普通。`);
+      else if (neutrals.length > 2) sentences.push(`${neutrals.map((x) => x.neutralSubject).join("、")}は、いずれも普通。`);
     }
 
     if (shape) sentences.push(story ? `全体としては${shape}のバランス。` : `全体のバランスは${shape}。`);
@@ -2505,7 +2607,7 @@ const Review = (() => {
 
     // 本人の言葉を先頭に置き、自動の文章はその後に続ける（文末の句点だけ補う）
     const own = comment && !/[。．.！!？?…」）)♪]$/.test(comment) ? `${comment}。` : comment;
-    return [headerLines.join(" / "), own, sentences.join("")].filter(Boolean).join("\n");
+    return [headerLines.join(" / "), own, tune(sentences.join(""))].filter(Boolean).join("\n");
   }
 
   function buildBulletMemo(items, ratings, meta = {}) {
@@ -2536,23 +2638,131 @@ const Review = (() => {
     return lines.join("\n");
   }
 
+  // 本格レビュー。選んだことと、本人が書いたことだけを文章にする。選んでいないことは書かない。
+  // 評価の 5 段階と比較の 7 段階は ITU-R BS.1284-2 の段階の数に合わせ、良い側と悪い側を同じ数にしている
+  const VERDICT = { worst: '良くない', bad: '物足りない', ok: '普通', good: '良い', great: '素晴らしい' };
+  const BASIS = { price: '同じ価格帯の機種と比べて', own: '手持ちの機種と比べて', abs: '価格に関係なく' }, HOW = ['音量をそろえて', '同じ曲で', '何度も切り替えて'];
+  // rows は [鍵, 名前, 説明, [[値, ボタンの文字]…], 用語集の id]。意味は用語集に合わせる
+  const PRO = [
+    { k: 'all', name: '全体の傾向', plain: true, note: '帯域バランス・強弱・立ち上がり（キレ、アタック）は、上の 1〜5 で選んだものが入ります。', rows: [
+      ['temp', '音の温度', '暖かいか、ひんやりするか。中低音の厚みと響きの残り方', [['a', 'ウォーム'], ['b', 'クール']], 'warm_cool'], ['hard', '音の硬さ', '', [['a', '硬め'], ['b', '柔らかい']]],
+      ['clean', '透明感', '見通しの良さ。にごりが少なく、奥の音まで届くか', [['a', '透明感がある'], ['b', '悪い']], 'clear'], ['detail', '解像度', '聴こえる情報の量。息づかいや余韻まで聴こえるか', [['a', '高い'], ['b', '低い']], 'resolution'],
+      ['crisp', '明るさ（解像感）', '3 kHz 以上が多いと、全体が明るくくっきり見える', [['a', '明るい'], ['b', '暗め']], 'edge'], ['char', '鳴り方', '味付けを控えるか、ノリや雰囲気を出すか', [['a', 'モニター的'], ['b', 'ノリがよい']], 'monitor'],
+      ['tire', '聴き疲れ', '長く聴いたとき', [['a', 'しにくい'], ['b', 'しやすい']]]] },
+    { k: 'hi', name: '高音域', hint: '例：〇〇という曲のシンバルは、強く叩いた所でも耳に痛くなかった', rows: [
+      ['air', '抜けの良さ', 'いちばん高い音まで伸びるか', [['a', '抜けがよい'], ['b', '抜けは悪い']], 'airy'], ['sharp', '刺さり', '「サ行」が耳に鋭く当たるか', [['a', '刺さりがある'], ['b', '刺さりは少ない']], 'sibilance'],
+      ['tone', '質感', '', [['a', '金属的で硬い'], ['b', '余韻や空気感が出る']]]] },
+    { k: 'mid', name: '中音域', hint: '例：サビで楽器が増えても、歌詞が聞き取れた', note: '中音の出方とボーカルの距離は、上の 1〜5 で選んだものが入ります。', rows: [
+      ['body', '厚み', '声や楽器の、太さや重み', [['a', '厚みがある'], ['b', 'すっきりしている']], 'body'], ['clear', 'こもり', '低い音が鳴っても、はっきり分かるか', [['a', '聴き取りやすい'], ['b', 'こもって聴こえる']], 'muddy'],
+      ['gloss', '艶', '声や弦のつややかさ', [['a', '艶がある'], ['b', '控えめ']]]] },
+    { k: 'lo', name: '低音域', hint: '例：速いドラムの連打でも、1 打ずつ分かれて聴こえた', rows: [
+      ['amt', '量感', '低音そのものの多さ（高音との比べは、1〜5 の帯域バランス）', [['lo', '控えめ'], ['mid', '普通'], ['hi', '多め']], 'low_freq'], ['tight', '締まり', '短く止まるか、ふくらんで次の音までつながるか', [['a', 'タイト'], ['b', 'ゆったり']], 'tight'],
+      ['line', '粒立ち', '速いベースやドラムが続く所で', [['a', '1 音ずつ聴き取れる'], ['b', 'ひと続きに聴こえる']], 'grain'],
+      ['bounce', '弾み', 'ベースやバスドラの弾む感じ', [['a', '弾みがある'], ['b', '弾みは控えめ']], 'low_freq'], ['depth', '沈み込み', 'いちばん低い音まで出るか', [['a', '深い'], ['b', '浅い']], 'low_freq']] },
+    { k: 'sp', name: '空間表現', hint: '例：ライブ録音の拍手が、横のほうまで広がって聴こえた', note: '音場（空間）・定位・分離は、上の 1〜5 で選んだものが入ります。', rows: [
+      ['depth', '奥行き', '手前の音と奥の音の前後差。左右の広さとは別', [['a', 'ある'], ['b', '浅い']], 'depth']] },
+    { k: 'use', name: '装着感・使い勝手', plain: true, hint: '例：2 時間着けても耳が痛くならなかった', note: 'ヘッドホンやイヤホンのとき。DAC やアンプでは、飛ばしてください。', rows: [
+      ['fit', '装着感', '', [['a', 'よい'], ['b', '悪い']]], ['weight', '重さ', '', [['a', '軽い'], ['b', '重さを感じる']]],
+      ['drive', '鳴らしやすさ', '', [['a', '鳴らしやすい'], ['b', '鳴らしにくい']]], ['iso', '遮音性', '外の音が入りにくいか', [['a', '高い'], ['b', '低い']]]] }
+  ];
+  const VSN = 3, VSTONE = [['lo', '相手が低音寄り'], ['same', '似ている'], ['hi', '相手が高音寄り']], VSCOST = [['lo', '相手が安い'], ['same', '同じくらい'], ['hi', '相手が高い']];
+  const VSAX = [['main', '全体の実力', ''], ['detail', '解像度', '聴こえる情報の量'], ['crisp', '解像感', '明るさからくる見え方'], ['sep', '分離', '同時に鳴る音の離れ具合'], ['image', '定位', '楽器や声の位置が定まるか'], ['stage', '音場の広さ', ''], ['timbre', '音色の自然さ', '声や楽器が本物らしいか'], ['kick', '低音の締まり', '']];
+  const STEP = ['-3', '-2', '-1', '0', '1', '2', '3'], HOWMUCH = ['', 'わずかに', '', 'はっきり'], stepName = (v) => (+v ? `${v < 0 ? '相手' : 'こちら'}が${HOWMUCH[Math.abs(v)]}上` : 'ほぼ同じ');
+  const GENRE = ['ロック', 'メタル', 'ポップス', 'アニソン', 'ボーカル曲', 'ジャズ', 'クラシック', '電子音楽', 'ゲーム', '映画'];
+  // 保存する鍵と、入れてよい値。数字は書き込み欄の長さの上限
+  const KEYS = { env: 120, cond: 120, songs: 1000, plus: 1000, minus: 1000, fit: 200, unfit: 200, sum: 1000, basis: Object.keys(BASIS), auto: ['0'] };
+  for (const s of PRO) { if (!s.plain) KEYS[s.k + '.v'] = Object.keys(VERDICT); if (s.hint) KEYS[s.k + '.note'] = 1000; for (const [a, , , o] of s.rows) KEYS[s.k + '.' + a] = o.map((x) => x[0]); }
+  for (let i = 0; i < VSN; i++) { KEYS[`vs${i}.name`] = 80; KEYS[`vs${i}.note`] = 1000; KEYS[`vs${i}.pick`] = 200; KEYS[`vs${i}.tone`] = KEYS[`vs${i}.cost`] = ['lo', 'same', 'hi']; for (const [a] of VSAX) KEYS[`vs${i}.${a}`] = STEP; }
+  GENRE.forEach((g, i) => { KEYS['g.' + i] = ['1']; }); HOW.forEach((g, i) => { KEYS['how.' + i] = ['1']; });
+  const isText = (k) => typeof KEYS[k] === 'number', goodPro = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, v]) => Object.hasOwn(KEYS, k) && typeof v === 'string' && v && (isText(k) ? v.length <= KEYS[k] : KEYS[k].includes(v))));
+  const stop = (s) => { const x = (s || '').trim(); return x && !/[。．.！!？?…」）)♪]$/.test(x) ? x + '。' : x; }, dots = (s) => (s || '').split('\n').map((x) => x.trim().replace(/^[・\-*●]\s*/, '')).filter(Boolean).map((x) => '・' + x).join('\n'), list = (a) => (a.length > 2 ? a.join('、') : a.join('と'));
+
+  // 2 つの答えの組ごとの文。鍵は「1 つ目 + 2 つ目」で、- は選んでいない印。頭の ! は弱い所だけの文。良い所のあとに「ただ、」でつなぐ
+  const SAY = {
+    char: { 'aa': '[monitor.n]で、聴き疲れしにくい。', 'ab': '[monitor.n]で、聴き疲れしやすい。', 'ba': 'ノリのよい鳴り方で、聴き疲れもしにくい。', 'bb': 'ノリのよい鳴り方だが、聴き疲れしやすい。', 'a-': '[monitor.n]。', 'b-': 'ノリのよい鳴り方。', '-a': '聴き疲れしにくい。', '-b': '!聴き疲れしやすい。' },
+    air: { 'aa': '抜けはよいが、刺さりがある。', 'ab': '抜けがよく、刺さりも少ない。', 'ba': '!抜けが悪く、刺さりもある。', 'bb': '抜けは悪いが、刺さりは少ない。', 'a-': '抜けがよい。', 'b-': '!抜けは悪い。', '-a': '!刺さりがある。', '-b': '刺さりは少ない。' },
+    voice: { 'aa': '厚みがあり、聴き取りやすい。', 'ab': '厚みはあるが、こもって聴こえる。', 'ba': '[thin.and]聴き取りやすい。', 'bb': '[thin.n]だが、こもって聴こえる。', 'a-': '厚みがある。', 'b-': '[thin.n]。', '-a': '聴き取りやすい。', '-b': '!こもって聴こえる。' },
+    deep: { 'aa': '弾みがあり、[sink.a]。', 'ab': '弾みはあるが、[sink.b]。', 'ba': '[sink.a]が、弾みは控えめ。', 'bb': '!弾みは控えめで、[sink.c]。', 'a-': '弾みがある。', 'b-': '!弾みは控えめ。', '-a': '[sink.a]。', '-b': '![sink.b]。' },
+    wear: { 'aa': '装着感がよく、軽い。', 'ab': '装着感はよいが、重さを感じる。', 'ba': '軽いが、装着感は悪い。', 'bb': '!装着感が悪く、重さも感じる。', 'a-': '装着感がよい。', 'b-': '!装着感は悪い。', '-a': '軽い。', '-b': '!重さを感じる。' },
+    drive: { 'aa': '鳴らしやすく、遮音性も高い。', 'ab': '鳴らしやすいが、遮音性は低い。', 'ba': '遮音性は高いが、鳴らしにくい。', 'bb': '!鳴らしにくく、遮音性も低い。', 'a-': '鳴らしやすい。', 'b-': '!鳴らしにくい。', '-a': '遮音性が高い。', '-b': '遮音性は低い。' }
+  };
+  // 頭の ~ は「普通」だけの文。同じ見出しにほかの文があれば、特徴ではないので書かない
+  const flow = (...a) => { const A = a.filter(Boolean), said = A.some((x) => x[0] !== '~'), L = A.filter((x) => !said || x[0] !== '~').map((x) => tune(x.replace(/^~/, ''))), good_ = L.filter((x) => x[0] !== '!'), weak = L.filter((x) => x[0] === '!').map((x) => x.slice(1)); return good_.join('') + (weak.length && good_.length ? 'ただ、' : '') + weak.join(''); };
+  // 音色（明るさ・硬さ）と細かさ（透明感・解像度・解像感）を、それぞれ 1 つの文にまとめる。解像感は、明るいときだけ書く
+  function look(q) {
+    const hard = { a: '[hard.n]', b: '[soft.n]' }[q('hard')], light = q('crisp'), clean = q('clean'), d = q('detail'), hi = light === 'a';
+    if (!hard && !clean && light) return [hi ? { a: '明るく、解像度も解像感も高い。', b: '明るくて解像感はあるが、解像度は低い。' }[d] || '明るく、解像感がある。' : { a: '[dark.n]だが、解像度は高い。', b: '[dark.n]で、解像度は低い。' }[d] || '[dark.n]。'];
+    if (clean === 'a' && !d && !hi && (hard || light)) return !light ? [`[clear.and]${hard}。`] : hard ? [`[dark.and]${hard}。`, '[clear.has]。'] : ['[dark.n]だが、[clear.has]。'];
+    const join = !hard && hi && clean === 'a', tone = join ? '明るく、[clear.n]。' : light ? (hi ? (hard ? `明るく、${hard}。` : '明るい音。') : hard ? `[dark.and]${hard}。` : '[dark.n]。') : hard ? hard + '。' : '';
+    const c = join ? '' : clean, key = (d || '-') + (hi ? 'a' : '-');
+    return [tone, c === 'a' ? { 'aa': '[clear.and]解像度も解像感も高い。', 'a-': '[clear.and]解像度も高い。', '-a': '[clear.and]解像感もある。', 'ba': '[clear.and]解像感もあるが、解像度は低い。', 'b-': '[clear.but]解像度は低い。', '--': '[clear.n]。' }[key]
+      : c === 'b' ? { 'aa': '解像度も解像感も高いが、見通しは悪い。', 'a-': '解像度は高いが、見通しは悪い。', '-a': '解像感はあるが、見通しは悪い。', 'ba': '解像感はあるが、解像度は低く、見通しも悪い。', 'b-': '!解像度は低く、見通しも悪い。', '--': '!見通しは悪い。' }[key]
+        : { 'aa': '解像度も解像感も高い。', 'a-': '解像度が高い。', '-a': '解像感がある。', 'ba': '解像感はあるが、解像度は低い。', 'b-': '!解像度は低い。' }[key]];
+  }
+  const both = (q, k, a, b) => SAY[k][(q(a) || '-') + (q(b) || '-')] || '';
+
+  function buildFullReview(items, ratings, meta, pro) {
+    const by = Object.fromEntries(items.map((x) => [x.id, x])), n = (id) => ratings[id] || 0, say = (id, form) => by[id].phrases[n(id)][form], some = (...ids) => buildReviewText(items, Object.fromEntries(ids.filter(n).map((id) => [id, n(id)])));
+    // 片方だけが「中間」なら、もう片方だけを書く
+    const plain = (...ids) => { const L = ids.filter(n), S = L.filter((id) => n(id) !== 3); return S.length ? some(...S) : L.length ? '~' + some(...L) : ''; };
+    const two = (a, b, turn) => (turn && n(a) && n(b) && (n(a) - 3) * (n(b) - 3) < 0 ? say(a, 'mid').replace(/していて、$/, 'しているが、').replace(/定まり、$/, '定まるが、') + say(b, 'end') : plain(a, b));
+    const shape = getBalanceShape(ratings), amount = { lo: '控えめ', mid: '普通', hi: '多め' };
+    const lead = (w, a, b) => (a === 'mid' ? (b ? `${b}。` : `~${w}は${amount[a]}。`) : a && b ? `${w}は${amount[a]}で、${b}。` : a ? `${w}は${amount[a]}。` : b ? `${b}。` : '');
+    const TEXT = {
+      all: (q) => { const b = shape ? shape + 'の' : ['', 'かなり低音寄りの', '低音寄りの', '低音と高音が同じくらいの', '高音寄りの', 'かなり高音寄りの'][n('band_balance')], c = { a: '[warm.n]', b: '[cool.n]' }[q('temp')]; return flow(b && c ? `${b}バランスで、${c}。` : b ? `${b}バランス。` : c ? c + '。' : '', ...look(q), plain('dynamics', 'transient'), both(q, 'char', 'char', 'tire')); },
+      hi: (q) => flow(both(q, 'air', 'air', 'sharp'), { a: '金属的な硬さがある。', b: '余韻や空気感が出る。' }[q('tone')]),
+      mid: (q) => flow(two('mid_presence', 'vocal_distance'), both(q, 'voice', 'body', 'clear'), { a: '艶がある。', b: '艶は控えめ。' }[q('gloss')]),
+      lo: (q) => flow(lead('量感', q('amt'), { a: '[tight.n]', b: '[loose.n]' }[q('tight')]), { a: '[line.a]。', b: '[line.b]。' }[q('line')], both(q, 'deep', 'bounce', 'depth')),
+      sp: (q) => { const s = n('space'), d = q('depth'), wide = s > 3; return flow(!d ? plain('space') : !s || s === 3 ? { a: '奥行きがある。', b: '!奥行きは浅い。' }[d] : wide === (d === 'a') ? `${say('space', 'mid')}奥行きも${wide ? 'ある' : '浅い'}。` : `音場は${['', 'かなり狭い', '狭めだ', '', '広めだ', 'かなり広い'][s]}が、奥行きは${wide ? '浅い' : 'ある'}。`, two('imaging', 'separation', true)); },
+      use: (q) => flow(both(q, 'wear', 'fit', 'weight'), both(q, 'drive', 'drive', 'iso'))
+    };
+    const out = [], sec = (name, ...lines) => { const b = lines.filter(Boolean).join('\n'); if (b) out.push(`■ ${name}\n${b}`); };
+    const how = HOW.filter((x, i) => pro['how.' + i]), clean = (k) => (pro[k] || '').trim();
+    const head = [['機材', meta.gear], ['試聴曲', meta.track], ['つないだ機器', clean('env')], ['聴いた時間', clean('cond')], ['評価の基準', BASIS[pro.basis]], ['比べ方', how.length && how.join('、') + '聴き比べ']].filter((x) => x[1]).map((x) => `【${x[0]}】${x[1]}`).join('\n'), own = stop(meta.comment);
+    for (const s of PRO) {
+      if (s.k === 'use') sec('曲ごとの感想', dots(pro.songs));
+      const b = [TEXT[s.k]((a) => pro[s.k + '.' + a]), stop(pro[s.k + '.note'])].filter(Boolean).join('\n'), v = VERDICT[pro[s.k + '.v']];
+      if (b || v) out.push(`■ ${s.name}${v ? 'は' + v : ''}${b ? '\n' + b : ''}`);
+    }
+    for (let i = 0; i < VSN; i++) {
+      const g = (a) => pro[`vs${i}.${a}`], name = (g('name') || '').trim(), N = name || '相手', me = meta.gear || 'こちら', main = g('main'), cost = g('cost');
+      const power = main && (+main ? `${main < 0 ? N : me}が${HOWMUCH[Math.abs(main)]}上` : 'ほぼ互角');
+      const price = cost === 'same' ? ['価格は同じくらい', '価格は同じくらいで、'] : cost ? [`価格は${N}のほうが${cost === 'hi' ? '高い' : '安い'}`, `価格は${N}のほうが${cost === 'hi' ? (main < 0 ? '高く、' : '高いが、') : main > 0 ? '安く、' : '安いが、'}`] : ['', ''];
+      const first = power ? `${price[1]}全体の実力${cost === 'hi' && main < 0 ? 'も' : 'は'}${power}。` : price[0] && price[0] + '。';
+      // 勝っている側ごとにまとめ、多いほうから書く。もう片方は「一方で、」で必ず続ける
+      const side = (z) => VSAX.slice(1).filter(([a]) => +g(a) * z > 0), part = (z, who) => { const L = side(z), P = [3, 2, 1].map((d) => [d, L.filter(([a]) => Math.abs(g(a)) === d).map((x) => tune(x[1]))]).filter((x) => x[1].length); return P.length ? `${who}は、${P.map(([d, x]) => `${list(x)}が${HOWMUCH[d]}上`).join('で、')}。` : ''; };
+      const A = part(-1, N), B = part(1, me), flip = +main > 0 || (!+main && side(1).length > side(-1).length), eq = VSAX.slice(1).filter(([a]) => g(a) === '0').map((x) => tune(x[1]));
+      sec(name ? `vs ${name}` : 'ほかの機種と比べて', [{ lo: `${N}のほうが低音寄り。`, same: 'どちらも似た傾向の音。', hi: `${N}のほうが高音寄り。` }[g('tone')], first, A && B ? (flip ? B + '一方で、' + A : A + '一方で、' + B) : A || B, eq.length && `${list(eq)}はほぼ同じ。`].filter(Boolean).join(''), stop(g('note')), stop(g('pick')));
+    }
+    // 合う人・合わない人の目安。選んだ内容の裏返しだけで、本人が書いたらそちらを使う
+    const q = (k) => pro[k], voice = by.vocal_distance.neutralSubject.replace('の距離', ''), near = `${voice === 'ボーカル' ? '声' : voice}を近くで聴きたい人`, take = (L) => L.filter((x) => x[0]).slice(0, 2).map((x) => tune(x[1]));
+    const fit = clean('fit') || q('auto') ? [] : take([[q('all.detail') === 'a', '細かい音まで聴き込みたい人'], [n('transient') > 3, 'キレのある音が好きな人'], [q('lo.tight') === 'a', '[tight.n]が好きな人'], [n('vocal_distance') && n('vocal_distance') < 3, near], [q('lo.amt') === 'hi', '低音の量がほしい人'], [q('all.temp') === 'a', '[warm.like]が好きな人'], [q('all.tire') === 'a', '長く聴き続けたい人'], [n('space') > 3, '広い音場で聴きたい人'], [q('all.char') === 'b', 'ノリよく聴きたい人']]);
+    const unfit = clean('unfit') || q('auto') ? [] : take([[q('hi.sharp') === 'a', '高音の刺さりが苦手な人'], [q('all.tire') === 'b', '長く聴き続けたい人'], [q('lo.amt') === 'lo', '低音の量がほしい人'], [q('all.temp') === 'b' || q('all.hard') === 'a', '[warm.and]柔らかい音が好きな人'], [n('vocal_distance') > 3, near], [q('lo.tight') === 'b', '[tight.n]が好きな人'], [n('space') && n('space') < 3, '広い音場で聴きたい人'], [q('mid.body') === 'b', '厚みのある中音が好きな人'], [q('lo.amt') === 'hi', '低音は控えめがよい人'], [q('hi.air') === 'b', '抜けのよい高音が好きな人'], [q('all.crisp') === 'a', '落ち着いた音が好きな人'], [q('all.crisp') === 'b', '明るい音が好きな人']]);
+    const like = list(GENRE.filter((x, i) => pro['g.' + i]));
+    sec(like ? '合う音楽・合う人' : '合う人', like && `${like}に合う。`, clean('fit') && `向いている人：${clean('fit').replace(/。$/, '')}`, (fit.length ? `${fit.join('や、')}に向いた音。` : '') + (unfit.length ? `${fit.length || clean('fit') ? '反対に、' : ''}${unfit.join('や、')}には、合わないかもしれない。` : ''), clean('unfit') && `向いていない人：${clean('unfit').replace(/。$/, '')}`);
+    sec('良い点', dots(pro.plus)); sec('気になる点', dots(pro.minus));
+    const rank = Object.keys(VERDICT), V = PRO.filter((s) => pro[s.k + '.v']).map((s) => [rank.indexOf(pro[s.k + '.v']), s.name]), top = Math.max(...V.map((x) => x[0])), low = Math.min(...V.map((x) => x[0])), at = (x) => list(V.filter((y) => y[0] === x).map((y) => y[1])), S1 = V.length > 1 && top > low;
+    sec('まとめ', stop(pro.sum), [S1 && top > 2 && `いちばんの強みは${at(top)}。`, S1 && low < 2 && `弱いのは${at(low)}。`, PRICE[meta.price] && tune(`この価格帯としては${PRICE[meta.price]}。`)].filter(Boolean).join(''));
+    return own || out.length ? [head, own, ...out].filter(Boolean).join('\n\n') : '';
+  }
+
   const RKEY = 'listening-guide-review-v1';                 // 感想だけの保存先。listening-guide-v5 には書かない
   // 感想の項目 → 聴きどころの項目。mid_presence は帯域の説明へつなぐだけで、注目点の印は付けない
   const LINK = { space: 'space', imaging: 'pan', separation: 'dens', band_balance: 'band', mid_presence: 'band', vocal_distance: 'vox', dynamics: 'dyn', transient: 'fast' };
   const VOICELESS = [['声やギターなどの中音', 'ギターやピアノなどの中音'], ['楽器や声の位置', '楽器の位置'], ['ボーカル', '主役の音'], ['歌声', '主役の楽器'], ['演奏より', 'ほかの楽器より']];      // 歌のない曲で変える言葉
   const PLAIN = JSON.parse(VOICELESS.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(GUIDE_ITEMS))).map((it) => ({ ...it, relatedTerms: it.relatedTerms.filter((id) => id !== 'sibilance') }));
-  const blank = (gear) => ({ title: '', gear, own: '', price: '', ratings: {} });
-  let R = { gear: '', mode: 'prose', by: {}, solo: false, free: blank('') }, open = '', cat = 'すべて', canSave = true;      // by: 曲の id → 感想。open: 開いている用語 '項目/用語'
+  const blank = (gear) => ({ title: '', gear, own: '', price: '', ratings: {}, pro: {} });
+  let R = { gear: '', mode: 'prose', full: false, words: {}, by: {}, solo: false, free: blank('') }, open = '', cat = 'すべて', canSave = true;      // by: 曲の id → 感想。open: 開いている用語 '項目/用語'
 
   const str = (x) => (typeof x === 'string' ? x : '');
-  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || r.price || Object.keys(r.ratings).length);
+  const good = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, n]) => LINK[k] && [1, 2, 3, 4, 5].includes(n))), used = (r) => !!(r.own.trim() || r.price || Object.keys(r.ratings).length || Object.keys(r.pro).length);
   const solo = () => R.solo || !song();                      // 曲を読み込まずに書いているか。解析の結果は何も出さない
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (!d || typeof d !== 'object') return; const by = {};
-      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), price: PRICE[r.price] ? r.price : '', ratings: good(r.ratings) };
+      for (const [id, r] of Object.entries(d.by && typeof d.by === 'object' ? d.by : {})) if (r && typeof r === 'object') by[id] = { file: str(r.file), sample: !!r.sample, dur: +r.dur || 0, gear: str(r.gear), own: str(r.own), price: PRICE[r.price] ? r.price : '', ratings: good(r.ratings), pro: goodPro(r.pro) };
       const f = d.free && typeof d.free === 'object' ? d.free : {};
-      R = { gear: str(d.gear), mode: ['story', 'bullet'].includes(d.mode) ? d.mode : 'prose', by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), price: PRICE[f.price] ? f.price : '', ratings: good(f.ratings) } };
+      R = { gear: str(d.gear), mode: ['story', 'bullet'].includes(d.mode) ? d.mode : 'prose', full: d.full === true, words: goodWords(d.words), by, solo: d.solo === true, free: { title: str(f.title), gear: str(f.gear), own_gear: f.own_gear === true, own: str(f.own), price: PRICE[f.price] ? f.price : '', ratings: good(f.ratings), pro: goodPro(f.pro) } };
     } catch (e) { /* 読めないときは、白紙から始める */ }
   }
   function put() { try { localStorage.setItem(RKEY, JSON.stringify(R)); canSave = true; } catch (e) { canSave = false; } }
@@ -2562,7 +2772,7 @@ const Review = (() => {
     const s = song(); if (R.by[s.id]) return R.by[s.id];
     const k = Object.keys(R.by).find((id) => { const r = R.by[id]; return !S.songs.some((x) => x.id === id) && r.file === s.file && r.sample === !!s.sample && Math.abs(r.dur - s.m.dur) < .5; });
     if (k) { R.by[s.id] = R.by[k]; delete R.by[k]; put(); return R.by[s.id]; }
-    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', price: '', ratings: {} };
+    return { file: str(s.file), sample: !!s.sample, dur: s.m.dur, gear: R.gear, own: '', price: '', ratings: {}, pro: {} };
   }
   function edit(fn) { const id = S.cur, r = get(); fn(r); if (r === R.free) return put(); if (used(r)) R.by[id] = r; else delete R.by[id]; put(); }
 
@@ -2575,17 +2785,71 @@ const Review = (() => {
   const termBtns = (it) => `${it.relatedTerms.map((id) => `<button type="button" class="chip" data-term="${id}" aria-expanded="${open === it.id + '/' + id}">${GLOSSARY_ITEMS.find((g) => g.id === id).term.split('（')[0]}とは</button>`).join('')}`;
   const termBox = (it) => { const t = open.split('/'); return t[0] === it.id && it.relatedTerms.includes(t[1]) ? termHtml(GLOSSARY_ITEMS.find((g) => g.id === t[1])) : ''; };
   function itemHtml(it, r) {
-    if (solo()) return `<div class="rv" data-rv="${it.id}"><h3>${it.name}</h3><p class="how">${it.guide}</p>${scaleHtml(it, r.ratings[it.id] || 0)}<div class="chips">${termBtns(it)}</div>${termBox(it)}</div>`;
+    if (solo()) return `<div class="rv" data-rv="${it.id}"><h3>${it.name}</h3><p class="how">${(R.full && it.guideFull) || it.guide}</p>${scaleHtml(it, r.ratings[it.id] || 0)}<div class="chips">${termBtns(it)}</div>${termBox(it)}</div>`;
     const p = partOf(it.id), hot = isHot(it.id), dim = isDim(it.id), n = r.ratings[it.id] || 0, can = urls.has(S.cur), q = dim || it.id === 'mid_presence' ? [] : hot ? p.spots : p.spots.slice(0, 1);
-    return `<div class="rv" data-rv="${it.id}"><h3>${it.name}${hot ? '<span class="hot">この曲の注目点</span>' : dim ? '<span class="dim">この曲では見えにくい</span>' : ''}</h3><p class="how">${it.guide}</p>
+    return `<div class="rv" data-rv="${it.id}"><h3>${it.name}${hot ? '<span class="hot">この曲の注目点</span>' : dim ? '<span class="dim">この曲では見えにくい</span>' : ''}</h3><p class="how">${(R.full && it.guideFull) || it.guide}</p>
       ${dim ? '<p class="sub">選ばなくてもかまいません。気になるときは、別の曲でも確かめてください。</p>' : ''}${q.length ? `<div class="spots">${q.map((x, i) => spotBtn(p.k, i, x, can)).join('')}</div>` : ''}
       ${scaleHtml(it, n)}
       <div class="chips">${termBtns(it)}<button type="button" class="link" data-go="${p.k}">聴きどころの「${p.name}」を見る</button></div>${termBox(it)}</div>`;
   }
   const priceHtml = (r) => `<div class="rv" data-rv="price"><h3>価格帯での評価<span class="dim">おまけ</span></h3><p class="how">ここだけは、良い・悪いの評価です。「入れない」のままなら、文章には出ません。</p>
       <div class="seg" role="group" aria-label="価格帯での評価">${[['', '入れない'], ...Object.entries(PRICE)].map(([k, n]) => `<button type="button" data-price="${k}" aria-pressed="${r.price === k}">${n}</button>`).join('')}</div></div>`;
+  // 本格レビューの欄は 1 度だけ作り、選んだ印と文字だけを合わせる。書いている途中の欄を作り直さない
+  const ask = (n, h) => `<p class="ask">${n}${h ? `<span>（${h}）</span>` : ''}</p>`, pick = (k, n, o) => `<div class="seg" role="group" aria-label="${n}">${o.map(([v, x]) => `<button type="button" data-p="${k}" data-v="${v}">${x}</button>`).join('')}</div>`, row = (k, n, h, o, g, c = '') => `<div class="ask1 ${c}"><div class="nm">${n}${g ? `<button type="button" class="link" data-gl="${g}" aria-expanded="false" aria-label="${n}とは">とは</button>` : ''}</div>${pick(k, n, o)}${h ? `<p class="hint">${h}</p>` : ''}</div>`;
+  const seven = (k, n, h, top) => `<div class="s7${top ? ' wide' : ''}"><p class="ask">${n}${h ? `<span>（${h}）</span>` : ''}<b data-now="${k}"></b></p>${top ? '<div class="ends" aria-hidden="true"><span>← 相手が上</span><span>同じ</span><span>こちらが上 →</span></div>' : ''}<div class="five seven" role="group" aria-label="${n}">${STEP.map((v) => `<button type="button" data-p="${k}" data-v="${v}" aria-label="${stepName(v)}">${Math.abs(v)}</button>`).join('')}</div></div>`;
+  $('rvBasis').innerHTML = row('basis', '評価の基準', '何と比べた「良い・普通」か。押さなくてもかまいません。', [['price', '同じ価格帯の機種'], ['own', '手持ちの機種'], ['abs', '価格に関係なく']]);
+  const area = (k, n, ph) => `<label class="f">${n}<textarea data-t="${k}" maxlength="${KEYS[k]}" placeholder="${ph}"></textarea></label>`, line = (k, n, ph) => `<label class="f">${n}<input type="text" data-t="${k}" maxlength="${KEYS[k]}" autocomplete="off" placeholder="${ph}"></label>`, fold = (k, n, h) => `<details data-sec="${k}"><summary>${n}<small></small></summary><div class="pro">${h}</div></details>`;
+  const STOPS = [['items', '1〜5'], ['all', '全体'], ['hi', '高音'], ['mid', '中音'], ['lo', '低音'], ['sp', '空間'], ['use', '使い勝手'], ['songs', '曲ごと'], ['vs', '比較'], ['fit', '合う人'], ['sum', 'まとめ']];
+  $('rvJump').querySelector('.rail').innerHTML = STOPS.map(([k, n]) => `<button type="button" data-stop="${k}">${n}</button>`).join('');
+  const stopEl = (k) => (k === 'items' ? $('rvItems') : k === 'out' ? $('rvOutHead') : $('rvPro').querySelector(`[data-sec=${k}]`));
+  function jump(k) { const e = stopEl(k), f = e.querySelector('summary') || e; if (e.tagName === 'DETAILS') e.open = true; if (k !== 'items') f.focus({ preventScroll: true }); requestAnimationFrame(() => requestAnimationFrame(() => e.scrollIntoView({ behavior: calm() }))); }
+  // 今いる所の印。目次の帯の下にかかっている、いちばん後ろの欄
+  let spying = false;
+  function spy() {
+    spying = false; if (!shown || !R.full) return; const line = $('rvJump').getBoundingClientRect().bottom + 24, rail = $('rvJump').querySelector('.rail'); let now = '';
+    if ($('rvPro').getBoundingClientRect().top > innerHeight && stopEl('items').getBoundingClientRect().top > line) rail.scrollLeft = 0;
+    for (const [k] of [...STOPS, ['out']]) if (stopEl(k).getBoundingClientRect().top <= line) now = k;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) now = 'out';
+    $('rvJump').querySelectorAll('[data-stop]').forEach((b) => { if (b.dataset.stop !== now) return b.removeAttribute('aria-current'); if (b.hasAttribute('aria-current')) return; b.setAttribute('aria-current', 'true'); if (b.parentNode === rail) rail.scrollTo({ left: b.offsetLeft - rail.offsetLeft - 40, behavior: calm() }); });
+  }
+  addEventListener('scroll', () => { if (!spying) { spying = true; requestAnimationFrame(spy); } }, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--view', $('view').offsetHeight + 'px')).observe($('view'));
+  $('rvPro').innerHTML = '<div class="row" style="justify-content:flex-end;gap:0 18px;margin-top:14px"><button type="button" class="link" data-all="1">全部開く</button><button type="button" class="link" data-all="0">全部閉じる</button></div><p class="sub" style="margin:0 0 14px">書きたい所だけ開いてください。もう一度押すと、選択が外れます。「普通」は、同じ見出しにほかの感想があるときは文に出ません。<b>「どの曲の、どの音が、どう聴こえたか」を自分の言葉で足すと、いちばん伝わります。</b></p>'
+    + PRO.map((s) => fold(s.k, s.name, (s.note ? `<p class="sub" style="margin:0">${s.note}</p>` : '') + (s.plain ? '' : row(s.k + '.v', '評価', '見出しに入ります。押さなくてもかまいません。', Object.entries(VERDICT), '', 'v5')) + s.rows.map(([a, n, h, o, g]) => row(s.k + '.' + a, n, h, o, g)).join('') + (s.hint ? area(s.k + '.note', s.plain ? 'ひとこと' : 'どの音が、どう聴こえた？', s.hint) : ''))).join('')
+    + fold('songs', '曲ごとの感想', '<div id="rvAt" hidden><p class="ask">曲名と時間を入れる</p><div class="chips"></div></div>' + area('songs', '1 行に 1 つずつ', '例：〇〇の 1:20 ごろ：声が重なっても、歌詞が聞き取れた'))
+    + fold('vs', 'ほかの機種との比較', `<div>${ask('比べ方', 'やったものだけ')}<div class="seg" role="group" aria-label="比べ方">${HOW.map((g, i) => `<button type="button" data-p="how.${i}" data-v="1">${g}</button>`).join('')}</div></div><p class="sub" style="margin:0">相手のほうが良い所も選ぶと、公平な比較になります。左が相手、右がこちらです。数字は差の大きさで、1 はわずか、3 ははっきりです。</p>` + Array.from({ length: VSN }, (_, i) => `<div class="vs" data-vs="${i}">${line(`vs${i}.name`, '比べた機種', '例：機種 A')}${row(`vs${i}.cost`, '価格', '', VSCOST)}${row(`vs${i}.tone`, '音の傾向', '', VSTONE)}${VSAX.map(([a, n, h], j) => seven(`vs${i}.${a}`, n, h, !j)).join('')}${area(`vs${i}.note`, '比べて感じたこと', '例：声の近さはほとんど同じで、差が出るのは広さ')}${line(`vs${i}.pick`, 'どう選び分ける？', '例：広さなら機種 A、声の近さならこちら')}<button type="button" class="link" data-vsdel="${i}" style="justify-self:start">この比較を消す</button></div>`).join('') + '<button type="button" class="btn" id="vsAdd" style="justify-self:start">比べる機種を足す</button>')
+    + fold('fit', '合う音楽・合う人', `<div>${ask('合う音楽', 'いくつでも')}<div class="seg" role="group" aria-label="合う音楽">${GENRE.map((g, i) => `<button type="button" data-p="g.${i}" data-v="1">${g}</button>`).join('')}</div></div>${line('fit', '向いている人', '例：声を近くで聴きたい人')}${line('unfit', '向いていない人', '例：低音の量がほしい人')}${row('auto', '合う人の目安', '上の 2 つが空のとき、選んだ内容から文章に入ります', [['0', '入れない']])}`)
+    + fold('sum', '良い点・気になる点・まとめ', area('plus', '良い点（1 行に 1 つずつ）', '例：声が近くて聴き取りやすい') + area('minus', '気になる点（1 行に 1 つずつ）', '例：低音の量は控えめ') + area('sum', 'ひとことで言うと、どんな機材？', '例：派手さはないが、長く聴いても疲れない') + '<p class="sub" style="margin:0">価格帯での評価を選ぶと、まとめの最後に入ります。</p>');
+  let vsOpen = 1, vsOf = '';
+  $('rvWords').querySelector('.pro').innerHTML = Object.entries(WORDS).map(([k, [n, L]]) => `<div data-word="${k}">${ask(n, '')}<div class="seg" role="group" aria-label="${n}">${L.map(([x]) => `<button type="button" data-say="${x}">${x}</button>`).join('')}</div></div>`).join('') + '<button type="button" class="link" id="rvWordsReset" style="justify-self:start">最初の言い方に戻す</button>';
+  // 本格レビューのボタンの文字も、選んだ言い方に合わせる
+  const FACE = { 'all.temp': ['warm', 'cool'], 'all.hard': ['hard', 'soft'], 'all.clean': ['clear'], 'all.crisp': [, 'dark'], 'all.char': ['monitor'], 'mid.body': [, 'thin'], 'lo.tight': ['tight', 'loose'], 'lo.line': ['line'], 'lo.depth': ['sink'] };
+  const inSec = (k) => (/^(vs|how)/.test(k) ? 'vs' : /^(g\.|fit|unfit)/.test(k) ? 'fit' : /^(plus|minus)$/.test(k) ? 'sum' : k.split('.')[0]);
+  function pros(r) {
+    $('rvFull').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.full === '1') === R.full)));
+    $('rvFullText').textContent = '1〜5 の下に、音色・音域ごとの感想・曲ごとの感想・ほかの機種との比較・まとめの欄が出ます。'; $('rvFullText').hidden = !R.full;
+    $('rvPro').hidden = $('rvEnvBox').hidden = $('rvCondBox').hidden = $('rvBasis').hidden = $('rvJump').hidden = !R.full; $('rev').classList.toggle('full', R.full); $('rvForm').hidden = $('rvMore').hidden = R.full;
+    const who = solo() ? '' : S.cur; if (vsOf !== who) { vsOf = who; vsOpen = 1; }
+    $('rev').querySelectorAll('[data-t]').forEach((e) => { const v = r.pro[e.dataset.t] || ''; if (e.value !== v) e.value = v; });
+    $('rvPro').querySelectorAll('[data-now]').forEach((e) => { const v = r.pro[e.dataset.now]; e.textContent = v ? stepName(v) : ''; });
+    for (const [k, L] of Object.entries(FACE)) L.forEach((w, i) => { if (!w) return; const b = $('rvPro').querySelector(`[data-p="${k}"][data-v="${'ab'[i]}"]`); if (!b.dataset.base) b.dataset.base = b.textContent; b.textContent = words[w] || b.dataset.base; });
+    $('rev').querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(r.pro[b.dataset.p] === b.dataset.v)));
+    // 読み込んだ曲の聴きどころから、曲名と時間だけを入れられるようにする。感想は入れない
+    const at = solo() ? [] : G.filter((p) => p.pick && !p.weak && p.spots.length).map((p) => p.spots[0]).filter((q, i, L) => L.findIndex((x) => mmss(x.a) === mmss(q.a)) === i).slice(0, 4), box = $('rvAt');
+    const chips = at.map((q) => `<button type="button" class="chip" data-at="${esc(`${song().title}（${mmss(q.a)} ごろ、${q.n}）：`)}">${mmss(q.a)}　${q.n}</button>`).join(''); box.hidden = !at.length; if (box.dataset.made !== chips) { box.dataset.made = chips; box.querySelector('.chips').innerHTML = chips; }
+    const n = {}, full = Array.from({ length: VSN }, (_, i) => Object.keys(r.pro).some((k) => k.startsWith(`vs${i}.`))), show = Math.min(VSN, Math.max(vsOpen, full.lastIndexOf(true) + 1)); for (const k of Object.keys(r.pro)) n[inSec(k)] = (n[inSec(k)] || 0) + 1;
+    $('rvJump').querySelectorAll('.rail [data-stop]').forEach((b) => b.classList.toggle('done', !!(b.dataset.stop === 'items' ? Object.keys(r.ratings).length : n[b.dataset.stop])));
+    $('rvPro').querySelectorAll('[data-sec]').forEach((d) => { const c = n[d.dataset.sec]; d.querySelector('small').textContent = c ? `${c} つ記入` : ''; });
+    $('rvPro').querySelectorAll('[data-vs]').forEach((d) => { const i = +d.dataset.vs; d.hidden = i >= show; d.querySelector('[data-vsdel]').hidden = !full[i] && show === 1; }); $('vsAdd').hidden = show >= VSN || !full[show - 1];
+  }
+  const vsKeep = (p, f) => Object.fromEntries(Object.entries(p).filter(([k]) => k.startsWith('vs') === f)), textOnly = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => isText(k)));
+  function vsDrop(i) {
+    const id = S.cur, z = solo(), old = vsKeep(get().pro, true); vsOpen = 1;
+    edit((r) => { const p = vsKeep(r.pro, false); for (const [k, v] of Object.entries(old)) { const j = +k[2]; if (j !== i) p[`vs${j > i ? j - 1 : j}${k.slice(3)}`] = v; } r.pro = p; }); draw();
+    if (Object.keys(old).some((k) => +k[2] === i)) toast('比較を消しました。', '元に戻す', () => { if (solo() !== z || S.cur !== id) return; edit((r) => { r.pro = { ...vsKeep(r.pro, false), ...old }; }); draw(); });
+  }
   function draw() {
-    const s = song(); if (last !== S.cur) {                                      // 曲が替わったら、その曲の感想にする。曲なしで書いている途中なら、そのまま続ける
+    words = R.words; const s = song(); if (last !== S.cur) {                                      // 曲が替わったら、その曲の感想にする。曲なしで書いている途中なら、そのまま続ける
       last = S.cur;
       if (!boot) {
         if (shown && was) { R.solo = true; if (s) toast(`「${s.title.length > 16 ? s.title.slice(0, 16) + '…' : s.title}」を調べ終わりました。`, '聴きどころを見る', () => { R.solo = false; put(); close(); draw(); }); }
@@ -2600,14 +2864,21 @@ const Review = (() => {
     $('rvClear').textContent = z ? '新しく書く（今の内容を消す）' : '選択を消す';
     if ($('rvGear').value !== r.gear) $('rvGear').value = r.gear; if ($('rvOwn').value !== r.own) $('rvOwn').value = r.own;      // 書いている途中のカーソルを動かさない
     const f = document.activeElement, box = f && f.closest && f.closest('[data-rv]'), key = box && ['n', 'term', 'go', 'play', 'price'].find((k) => f.dataset[k] || (k === 'price' && k in f.dataset));
-    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + priceHtml(r); mark(); out();
+    $('rvItems').innerHTML = itemsNow().map((it) => itemHtml(it, r)).join('') + priceHtml(r); mark(); pros(r); out();
     if (key) { const b = $('rvItems').querySelector(`[data-rv="${box.dataset.rv}"] [data-${key}="${f.dataset[key]}"]${key === 'play' && f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}`); if (b) b.focus({ preventScroll: true }); }
   }
   function out() {
     const r = get(), o = $('rvOut'), ids = GUIDE_ITEMS.map((i) => i.id), meta = { gear: r.gear.trim(), track: solo() ? r.title.trim() : song().title, comment: r.own, price: r.price, style: R.mode, focusIds: new Set(ids.filter(isHot)), weakIds: new Set(ids.filter(isDim)) };
-    o.value = (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
+    words = R.words; wordsUsed.clear();
+    o.value = R.full ? buildFullReview(itemsNow(), r.ratings, meta, r.pro) : (R.mode === 'bullet' ? buildBulletMemo : buildReviewText)(itemsNow(), r.ratings, meta); o.placeholder = '1〜5 を 1 つ選ぶか、ひとこと書くと、ここにレビューができます。';
     $('rev').style.minHeight = $('rev').offsetHeight + 'px'; o.style.height = 'auto'; o.style.height = o.scrollHeight + 4 + 'px'; $('rev').style.minHeight = '';      // 測る間にページが縮んで、画面が飛ぶのを防ぐ
-    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.price && !Object.keys(r.ratings).length;
+    // 本格レビューで、まだ何も書いていない所を案内する
+    const p = Object.keys(r.pro), none = (x) => !p.some((k) => x.test(k)), next = !R.full || !o.value ? [] : [[/\.v$/, 'hi', '音域ごとの評価'], [/^vs/, 'vs', 'ほかの機種との比較'], [/^songs|\.note$/, 'songs', '曲ごとの感想'], [/^minus/, 'sum', '気になる点']].filter((x) => none(x[0]));
+    $('rvNext').hidden = !next.length; $('rvNext').querySelector('.chips').innerHTML = next.map((x) => `<button type="button" class="chip" data-next="${x[1]}">${x[2]}</button>`).join('');
+    $('rvWordsGo').hidden = !wordsUsed.size; $('rvWords').querySelectorAll('[data-word]').forEach((d) => { const k = d.dataset.word; d.hidden = !R.full && !['space', 'mid', 'power', 'speed'].includes(k); d.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.say === word(k)[0]))); }); $('rvWordsReset').hidden = !Object.keys(R.words).length;
+    $('rvWordsNow').textContent = Object.keys(R.words).length ? `今の言い方：${Object.keys(WORDS).filter((k) => R.words[k]).map((k) => R.words[k]).join('、')}` : R.full ? '例：「透明感のある」を「クリア」に' : '例：「ダイナミックレンジ」を「抑揚」に';
+    if (shown) spy();
+    $('rvCopy').disabled = !o.value; $('rvClear').hidden = solo() ? !used(r) && !r.title : !r.price && !Object.keys(r.ratings).length && !Object.keys(r.pro).some((k) => !isText(k));
     $('rev').querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === R.mode)));
     $('rvSaved').textContent = canSave ? (solo() ? '書いている途中のものを、このブラウザの中に 1 つだけ保存します。どこにも送りません。' : '感想は、曲ごとにこのブラウザの中に保存します。どこにも送りません。') : 'このブラウザでは感想を保存できません。閉じる前にコピーしてください。';
   }
@@ -2653,13 +2924,27 @@ const Review = (() => {
   $('rvCopy').onclick = async () => toast(await copy($('rvOut').value) ? 'コピーしました。' : 'コピーできませんでした。');
   $('rvClear').onclick = () => {
     if (solo()) { const old = R.free; R.free = { ...blank(old.gear), own_gear: old.own_gear }; put(); draw(); scrollTo(0, 0);
-      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own_gear: f.own_gear || old.own_gear, own: f.own || old.own, price: f.price || old.price, ratings: { ...old.ratings, ...f.ratings } }; if (song()) R.solo = true; put(); draw(); }); }
-    const id = S.cur, old = { ...get().ratings }, was = get().price; edit((r) => { r.ratings = {}; r.price = ''; }); draw();
-    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; r.price = r.price || was; }); draw(); }); };
+      return toast('新しく書けます。機種名は残しました。', '元に戻す', () => { const f = R.free; R.free = { title: f.title || old.title, gear: f.gear || old.gear, own_gear: f.own_gear || old.own_gear, own: f.own || old.own, price: f.price || old.price, ratings: { ...old.ratings, ...f.ratings }, pro: { ...old.pro, ...f.pro } }; if (song()) R.solo = true; put(); draw(); }); }
+    const id = S.cur, old = { ...get().ratings }, was = get().price, pro = get().pro; edit((r) => { r.ratings = {}; r.price = ''; r.pro = textOnly(r.pro); }); draw();
+    toast('選択を消しました。', '元に戻す', () => { if (S.cur !== id) { S.cur = id; save(); render(); } R.solo = false; edit((r) => { r.ratings = { ...old, ...r.ratings }; r.price = r.price || was; r.pro = { ...pro, ...r.pro }; }); draw(); }); };
+  $('rev').addEventListener('input', (e) => { const k = e.target.dataset.t; if (!k) return; edit((r) => { r.pro = { ...r.pro, [k]: e.target.value }; if (!e.target.value) delete r.pro[k]; }); pros(get()); out(); });
+  $('rvWordsGo').onclick = () => { const w = $('rvWords'); w.open = true; w.querySelector('summary').focus({ preventScroll: true }); requestAnimationFrame(() => requestAnimationFrame(() => w.scrollIntoView({ behavior: calm() }))); };      // 開いた分の位置のずれが落ち着いてから動かす
+  $('rvWordsReset').onclick = () => { const old = R.words, set = (x) => { R.words = words = x; put(); pros(get()); out(); }; set({}); $('rvWords').querySelector('summary').focus({ preventScroll: true }); toast('最初の言い方に戻しました。', '元に戻す', () => set({ ...old, ...R.words })); };
+  $('vsAdd').onclick = () => { vsOpen = $('rvPro').querySelectorAll('.vs:not([hidden])').length + 1; pros(get()); const a = $('rvPro').querySelectorAll('.vs:not([hidden])'); a[a.length - 1].querySelector('input').focus(); };
+  const deep = (on) => { R.full = on; put(); draw(); };
+  $('rvMore').onclick = () => { deep(true); $('rvPro').querySelector('details').open = true; $('rvPro').scrollIntoView({ behavior: calm() }); $('rvFull').querySelector('[data-full="1"]').focus({ preventScroll: true }); };
   $('rev').addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return; const d = t.dataset, box = t.closest('[data-rv]'), id = box && box.dataset.rv;
     if (d.play) return play(d.play, +d.i);
     if (d.n) { edit((r) => { if (r.ratings[id] === +d.n) delete r.ratings[id]; else r.ratings[id] = +d.n; }); return draw(); }
+    if (d.p) { edit((r) => { const p = { ...r.pro }; if (p[d.p] === d.v) delete p[d.p]; else p[d.p] = d.v; r.pro = p; }); pros(get()); return out(); }
+    if (d.at) { const a = $('rvPro').querySelector('[data-t=songs]'), v = (a.value.replace(/\s+$/, '') + '\n' + d.at).trim(); if (v.length > a.maxLength) return toast('これ以上は書けません。'); a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); a.focus(); a.setSelectionRange(v.length, v.length); return; }
+    if (d.gl) { const w = t.closest('.ask1'), x = w.querySelector('.term'), on = !x; if (x) x.remove(); else w.insertAdjacentHTML('beforeend', termHtml(GLOSSARY_ITEMS.find((g) => g.id === d.gl))); return t.setAttribute('aria-expanded', String(on)); }
+    if (d.next || d.stop) return jump(d.next || d.stop);
+    if (d.all) { $('rvPro').querySelectorAll('details').forEach((x) => { x.open = d.all === '1'; }); return $('rvPro').scrollIntoView(); }
+    if (d.say) { const k = t.closest('[data-word]').dataset.word; R.words = goodWords({ ...R.words, [k]: d.say }); words = R.words; put(); pros(get()); return out(); }
+    if (d.vsdel) return vsDrop(+d.vsdel);
+    if (d.full) return deep(d.full === '1');
     if (d.solo) { R.solo = d.solo === '1'; put(); return draw(); }
     if ('price' in d) { edit((r) => { r.price = d.price; }); return draw(); }
     if (d.term) { const k = id + '/' + d.term; open = open === k ? '' : k; return draw(); }
