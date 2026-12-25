@@ -145,6 +145,7 @@ summary { min-height: 60px; padding: 16px 0; font-size: 18px; font-weight: 700; 
   <nav class="view" id="view" aria-label="画面の切り替え"><button type="button" data-view="0">曲の聴きどころ</button><button type="button" data-view="1">機材の感想を書く</button></nav>
   <section id="s1" aria-label="曲を選ぶ">
     <div class="songs" id="songs" hidden></div>
+    <div class="row" id="songTools" style="margin:0 0 14px;gap:4px 20px" hidden><button type="button" class="link" id="delOne"></button><button type="button" class="link" id="delAll">全部消す</button></div>
     <div class="drop" id="drop">
       <button type="button" class="btn main" id="pick">曲を読み込む</button>
       <p class="sub" id="about">WAV、FLAC、MP3、M4A、OGG など。調べるのはこの端末の中だけで、曲はどこにも送りません。</p>
@@ -842,6 +843,7 @@ let G = [], Qk = [];                                                   // 今の
 function render() {
   const s = song(); off = s && s.off || 0; G = s ? guide(s.m, kindOf(s)) : []; Qk = s ? quirks(s.m, kindOf(s)) : []; Keep.look(); Review.draw();
   $('songs').hidden = S.songs.length < 2; $('songs').innerHTML = S.songs.map((x) => `<button type="button" data-song="${x.id}" aria-pressed="${x.id === S.cur}">${esc(x.title)}</button>`).join('');
+  $('songTools').hidden = !s; $('delOne').textContent = S.songs.length < 2 ? '読み込んだ曲を消す' : '選んでいる曲を消す'; $('delAll').hidden = S.songs.length < 2;
   $('pick').textContent = s ? '別の曲を読み込む' : '曲を読み込む'; $('res').hidden = !s || Review.shown(); $('sample').hidden = $('about').hidden = !!s; if (!s) return;
   const can = urls.has(s.id), open = $('more') && $('more').open; let h = `<h2 style="overflow-wrap:anywhere">${esc(s.title)}</h2><p class="sum">${summary(s.m, kindOf(s))}</p>${quick()}`;
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
@@ -1069,6 +1071,18 @@ $('file').onchange = (e) => { openFile(e.target.files[0]); e.target.value = ''; 
 for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('on'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('on'); });
 document.addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('on'); const f = e.dataTransfer.files[0], it = [...e.dataTransfer.items].find((x) => x.kind === 'file'), g = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null; if (f) Promise.resolve(g).catch(() => null).then((h) => openFile(f, h && h.kind === 'file' ? h : null)); });
+function removeSong(s) {
+  const i = S.songs.indexOf(s), bring = Review.drop(s.id); Keep.drop(s.id); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render();
+  toast('曲を消しました。', '元に戻す', () => { bring(); S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); });
+}
+// 全部消すのは、まちがえて押さないように 2 回押してから
+let armT = 0; const disarm = () => { clearTimeout(armT); armT = 0; $('delAll').textContent = '全部消す'; };
+$('delOne').onclick = () => { const s = song(); if (s) removeSong(s); };
+$('delAll').onclick = () => {
+  if (!armT) { $('delAll').textContent = 'もう一度押すと、全部消します'; armT = setTimeout(disarm, 5000); return; }
+  disarm(); const old = S.songs.slice(), cur = S.cur, bring = old.map((s) => Review.drop(s.id)); stop(); S.songs = []; S.cur = ''; old.forEach((s) => Keep.drop(s.id)); save(); render();
+  toast(`${old.length} 曲を消しました。元のファイルは、そのままです。`, '元に戻す', () => { bring.forEach((f) => f()); S.songs = old.concat(S.songs.filter((x) => !old.some((o) => o.id === x.id))).slice(-12); S.cur = cur; save(); render(); });
+};
 $('songs').onclick = (e) => { const b = e.target.closest('[data-song]'); if (b) { stop(); S.cur = b.dataset.song; save(); render(); } };
 $('res').addEventListener('click', async (e) => {
   const s = song(), t = e.target.closest('button'); if (!s || !t) return; const d = t.dataset;
@@ -1077,7 +1091,7 @@ $('res').addEventListener('click', async (e) => {
   if ('rev' in d) return Review.open(true);
   if ('again' in d) return s.sample ? openSample() : spot1.has(s.id) ? back(s.id) : pickFile();
   if ('copy' in d) return toast(await copy(text(s)) ? 'コピーしました。' : 'コピーできませんでした。');
-  if ('del' in d) { const i = S.songs.indexOf(s), bring = Review.drop(s.id); Keep.drop(s.id); stop(); S.songs.splice(i, 1); S.cur = (S.songs[i] || S.songs[i - 1] || { id: '' }).id; save(); render(); toast('曲を消しました。', '元に戻す', () => { bring(); S.songs.splice(i, 0, s); S.cur = s.id; save(); render(); }); }
+  if ('del' in d) removeSong(s);
 });
 /* ---------- 読み込んだ曲を端末に残す (チェックを入れた人だけ)。次に開いたとき、選び直さずに鳴らせる。曲の判定には関わらない ---------- */
 const Keep = (() => {
