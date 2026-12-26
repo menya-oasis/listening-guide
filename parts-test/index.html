@@ -750,12 +750,21 @@ a.chip { gap: 6px; }
 .caut ul { margin: 6px 0 0; padding-left: 1.3em; }
 .caut li + li { margin-top: 4px; }
 .caut p { margin: 8px 0 0; font-weight: 700; }
-.stlv { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; margin: 0 0 14px; font-size: 14px; }
-.stlv dt { font-weight: 700; }
-.stlv dd { margin: 0; min-width: 0; }
-.stlv dd + dd { min-width: 6.6em; color: var(--sub); font-variant-numeric: tabular-nums; }
-.stlv i { display: block; height: 12px; border-radius: 999px; background: var(--a); }
-.stem .chip.on { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.sthow { margin: 0 0 12px; }
+.sthow summary { padding: 10px 0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sthow ul { margin: 0; padding-left: 1.3em; }
+.sthow li + li { margin-top: 6px; }
+.strows { display: grid; gap: 6px; }
+.strow { display: grid; grid-template-columns: 8.6em 1fr 6.6em; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.strow b { font-weight: 700; }
+.strow b::before { content: '▶'; display: inline-block; width: 1.5em; font-size: 10px; color: var(--a); vertical-align: 1px; }
+.strow small { display: block; padding-left: 1.1em; font-weight: 500; font-size: 12.5px; color: var(--sub); }
+.strow i { display: block; height: 12px; border-radius: 999px; background: var(--a); }
+.strow em { font-style: normal; color: var(--sub); font-variant-numeric: tabular-nums; }
+.strow.on { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.strow.on b::before { content: '■'; color: inherit; }
+.strow.on em, .strow.on small { color: inherit; }
+@media (max-width: 420px) { .stem { padding: 14px 10px; } .strow { grid-template-columns: 8.4em 1fr 4.4em; gap: 8px; padding: 6px 10px; font-size: 13.5px; } .strow em { font-size: 12.5px; } }
 .vals { margin: 0; font-size: 14.5px; }
 .vals dt { font-weight: 700; border-top: 1px solid var(--line); padding-top: 12px; }
 .vals dd { margin: 4px 0 14px; }
@@ -1165,7 +1174,7 @@ a.chip { gap: 6px; }
       <div class="chips" id="rvCats" style="margin:12px 0"></div><div id="rvList"></div>
     </details>
   </section>
-  <details class="lic"><summary>使っているモデルとライセンス</summary><p class="sub">パート分け（試作）：<a href="https://github.com/deezer/spleeter" target="_blank" rel="noopener">Spleeter</a>（Deezer SA、<a href="LICENSE-Spleeter.txt">MIT License</a>）の学習ずみモデルを、形を変えて使っています。動かすために <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>（Microsoft、<a href="LICENSE-onnxruntime.txt">MIT License</a>）を使っています。</p><p class="sub">楽器の推測に、Google（The TensorFlow Authors）が公開している YAMNet を使っています。学習ずみの重みを取り出し、このツール用に作った計算部で動くように形を変えています。YAMNet は Apache License 2.0 で公開されています。</p><pre lang="en">                                 Apache License
+  <details class="lic"><summary>使っているモデルとライセンス</summary><p class="sub">楽器のパート分けに、<a href="https://github.com/deezer/spleeter" target="_blank" rel="noopener">Spleeter</a>（Deezer SA、<a href="../parts/LICENSE-Spleeter.txt">MIT License</a>）の学習ずみモデルを、形を変えて使っています。動かすために <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>（Microsoft、<a href="../parts/LICENSE-onnxruntime.txt">MIT License</a>）を使っています。</p><p class="sub">楽器の推測に、Google（The TensorFlow Authors）が公開している YAMNet を使っています。学習ずみの重みを取り出し、このツール用に作った計算部で動くように形を変えています。YAMNet は Apache License 2.0 で公開されています。</p><pre lang="en">                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -2057,72 +2066,82 @@ $('res').addEventListener('click', async (e) => {
   if ('copy' in d) return toast(await copy(text(s)) ? 'コピーしました。' : 'コピーできませんでした。');
   if ('del' in d) removeSong(s);
 });
-/* ---------- 楽器のパートに分ける (押した人だけ)。分ける処理は parts-worker.js。結果は保存せず、今の 1 曲ぶんだけを持つ。曲の判定には関わらない ---------- */
+/* ---------- 楽器のパートに分ける (押した人だけ)。分ける処理は parts/parts-worker.js。結果は保存せず、今の 1 曲ぶんだけを持つ。曲の判定には関わらない ---------- */
 const Parts = (() => {
-  const SR_ = 44100, LEN = 508 * 1024, NAME = { vocals: '声', drums: 'ドラム', bass: 'ベース', other: 'ほかの楽器' }, OFFLV = -18;      // OFFLV: 曲より 18 dB 以上小さいパートは、漏れた音と見分けられないので「ほとんど鳴っていない」とする
-  let job = null, res = null, ctx = null, on = null, err = '', have_ = false, ask = 0, askId = '', yes = false;      // have_: 90 MB のデータを、もうこの端末に取ってあるか。ask: 1 回目に押した時刻 (初めての人は、もう 1 回押すと始まる)。yes: この画面で、もう 2 回押した
-  const look = async () => { try { const h = await caches.has('parts-test-data') && (await (await caches.open('parts-test-data')).keys()).length >= 5; if (h !== have_) { have_ = h; if (!job && !(res && res.id === S.cur)) draw(); } } catch (e) { /* 調べられない環境では、注意書きを出したままにする */ } };
+  const DIR = '../parts/', WEB = /^https?:$/.test(location.protocol);      // モデルと、裏側で動く処理の置き場所。ファイルとして開いたときは使えない
+  const SR_ = 44100, LEN = 508 * 1024, NAME = { v1: 'メインの声', v2: '声の広がり', d1: 'キック', d2: 'スネア・タム', d3: 'シンバル', bass: 'ベース', piano: 'ピアノ', p1: '左端の楽器', p2: '左寄りの楽器', p3: '真ん中の楽器', p4: '右寄りの楽器', p5: '右端の楽器', v: '声', d: 'ドラム', o: 'ほかの楽器' }, KEY12 = ['v1', 'v2', 'd1', 'd2', 'd3', 'bass', 'piano', 'p1', 'p2', 'p3', 'p4', 'p5'], ROUGH = [['v', ['v1', 'v2']], ['d', ['d1', 'd2', 'd3']], ['bass', ['bass']], ['piano', ['piano']], ['o', ['p1', 'p2', 'p3', 'p4', 'p5']]], MB = 110, OFFLV = -18, OFFP = -16, OFFC = -22;      // OFFLV: 曲より 18 dB 以上小さいパートは、漏れた音と見分けられないので「ほとんど鳴っていない」とする。OFFP: 位置で分けたものは、となりから漏れる分があるので少しきびしくする。OFFC: シンバルは、もともと小さくても聞こえるので、ゆるくする
+  let job = null, res = null, ctx = null, on = null, fine = true, err = '', have_ = false, ask = 0, askId = '', yes = false;      // have_: 110 MB のデータを、もうこの端末に取ってあるか。ask: 1 回目に押した時刻 (初めての人は、もう 1 回押すと始まる)。yes: この画面で、もう 2 回押した
+  const look = async () => { try { const c = await caches.has('listening-guide-parts') && await caches.open('listening-guide-parts'), h = !!c && (await Promise.all(['ort-wasm-simd-threaded.wasm', ...['vocals', 'piano', 'drums', 'bass', 'other'].map((n) => `models/${n}5.onnx`)].map((f) => c.match(new URL(DIR + f, location.href).href)))).every(Boolean); if (h !== have_) { have_ = h; if (!job && !(res && res.id === S.cur)) draw(); } } catch (e) { /* 調べられない環境では、注意書きを出したままにする */ } };
   look();      // job: 分けている途中 { id, w, p, t }。res: { id, segs }。on: 鳴らしている { i, k, src, gain }
   const voiced = () => kindOf(song()) === 'song';
   // 聴きどころから、重ならない 4 か所まで
   function where(m) {
-    const by = (k) => { const p = G.find((x) => x.k === k); return p && !p.weak ? p.spots : []; }, L = [], add = (p) => { if (p && L.length < 4 && !L.some((q) => Math.min(q.b, p.b) - Math.max(q.a, p.a) > 2)) L.push(p); };
-    by('dyn').forEach(add); add(by('dens')[0]); add(by('vox')[0]); G.filter((p) => p.pick).forEach((p) => add(p.spots[0])); add(by('fast')[0]); if (!L.length) add(sp([0, Math.min(8, m.dur)], '曲のはじめ', '')); return L.sort((a, b) => a.a - b.a);
+    const by = (k) => { const p = G.find((x) => x.k === k); return p && !p.weak ? p.spots : []; }, L = [], add = (p) => { if (p && L.length < 4 && !L.some((q) => Math.min(q.b, p.b) - Math.max(q.a, p.a) > .5)) L.push(p); };
+    if (voiced()) add(by('vox')[0]); by('dyn').forEach(add); add(by('dens')[0]); add(by('vox')[0]); G.filter((p) => p.pick).forEach((p) => add(p.spots[0])); add(by('fast')[0]); by('band').concat(by('pan')).forEach(add); if (!L.length) add(sp([0, Math.min(8, m.dur)], '曲のはじめ', '')); return L.sort((a, b) => a.a - b.a);
   }
   async function go() {
-    const s = song(), url = urls.get(s.id); if (!url || job) return; if (busy || cap) return toast('今、曲を調べています。終わってから、もう一度押してください。');
+    const s = song(), url = urls.get(s.id), sing = voiced(); if (!url || job) return; if (busy || cap) return toast('今、曲を調べています。終わってから、もう一度押してください。');
     if (!have_ && !yes) { if (!ask) { ask = Date.now(); draw(); return $('ptGo').focus({ preventScroll: true }); } if (Date.now() - ask < 700) return; yes = true; } ask = 0;      // 0.7 秒より早い 2 回目は、さわりまちがいとみなす
     hush(); err = ''; const me = job = { id: s.id, w: null, p: 0, t: '曲を読み込んでいます' }; draw();
     try {
       const buf = await new OfflineAudioContext(2, 1, SR_).decodeAudioData(await (await fetch(url)).arrayBuffer()); if (job !== me) return;
       const A = buf.getChannelData(0), B = buf.numberOfChannels > 1 ? buf.getChannelData(1) : A, spots = where(s.m);
       const segs = spots.map((q) => { const a = Math.max(0, Math.round(q.a * SR_)), b = Math.min(A.length, Math.round(q.b * SR_)), o = Math.max(0, Math.min(A.length - LEN, a - ((LEN - (b - a)) >> 1))), f = (x) => { const y = new Float32Array(LEN); y.set(x.subarray(o, o + LEN)); return y; }; return { L: f(A), R: f(B), a: a - o, b: Math.min(LEN, b - o) }; });
-      const w = me.w = new Worker('parts-worker.js'), out = [], bad = (why) => { if (job !== me) return; w.terminate(); job = null; err = why === 'net' || !navigator.onLine || /fetch|network|importScripts/i.test(why) ? 'データを読み込めませんでした。通信できる所で、もう一度押してください。' : 'このブラウザでは分けられませんでした。メモリが足りないときは、ほかのタブを閉じると動くことがあります。'; console.warn(why); draw(); };
+      const w = me.w = new Worker(DIR + 'parts-worker.js?v=7'), out = [], bad = (why) => { if (job !== me) return; w.terminate(); job = null; err = why === 'net' || !navigator.onLine || /fetch|network|importScripts/i.test(why) ? 'データを読み込めませんでした。通信できる所で、もう一度押してください。' : 'このブラウザでは分けられませんでした。メモリが足りないときは、ほかのタブを閉じると動くことがあります。'; console.warn(why); draw(); };
       w.onerror = (e) => bad(String(e.message || 'worker')); w.onmessage = ({ data: d }) => {
         if (job !== me) return;
-        if (d.type === 'load') { me.p = d.p * .5; if (d.net) me.t = `データを読み込んでいます（最初の 1 回だけ）　${Math.round(d.p * 90)} / 90 MB`; bar(); }
-        else if (d.type === 'work') { me.p = .5 + d.p * .5; me.t = 'パートに分けています'; bar(); }
+        if (d.type === 'load') { me.p = d.p * .5; if (d.net) me.t = `データを読み込んでいます（最初の 1 回だけ）　${Math.round(d.p * MB)} / ${MB} MB`; bar(); }
+        else if (d.type === 'work') { me.p = .5 + d.p * .47; me.t = 'パートに分けています'; bar(); }
         else if (d.type === 'seg') out[d.i] = { q: spots[d.i], lv: d.lv.map((x) => x - d.mix), pcm: d.pcm };
         else if (d.type === 'fail') bad(d.why);
-        else if (d.type === 'done') { w.terminate(); job = null; res = { id: me.id, segs: out }; look(); draw(); if (S.cur === me.id && !Review.shown()) toast('パートに分けました。', '見る', () => $('parts').scrollIntoView({ behavior: calm() })); }
+        else if (d.type === 'done') { w.terminate(); me.p = .98; me.t = '楽器の名前を推測しています'; bar(); names(out, () => job === me).catch(() => {}).then(() => { if (job !== me) return; job = null; res = { id: me.id, segs: out, sing }; look(); draw(); if (S.cur === me.id && !Review.shown()) toast('パートに分けました。', '見る', () => $('parts').scrollIntoView({ behavior: calm() })); }); }
       };
-      w.postMessage({ segs }, segs.flatMap((x) => [x.L.buffer, x.R.buffer]));
+      w.postMessage({ segs, sing }, segs.flatMap((x) => [x.L.buffer, x.R.buffer]));
     } catch (e) { if (job !== me) return; if (me.w) me.w.terminate(); job = null; err = 'この曲を読み込めませんでした。もう一度押すか、曲を読み込み直してください。'; console.warn(e); draw(); }
   }
-  // 歌のない曲では、旋律を声と取り違えやすい。声の分は「ほかの楽器」に足す
-  const pow = (x) => Math.pow(10, x / 10);
+  // 位置で分けた音を、楽器の推測 (YAMNet) に聞かせて名前を付ける。弦と管は取り違えやすいのでまとめ、2 番目より 2.5 倍以上はっきりしたものだけを出す (左・真ん中・右に分けた 36 曲、84 か所で、正しい 44、まちがい 0、出さない 40)
+  const real = (x) => (x instanceof Float32Array ? x : Float32Array.from(x, (v) => v / 32767));
+  const KIND = { guitar: 'ギター', piano: '鍵盤', mallet: '鉄琴・ハープ', harp: '鉄琴・ハープ', brass: '管楽器か弦楽器', wood: '管楽器か弦楽器', string: '管楽器か弦楽器', orch: '管楽器か弦楽器', synth: 'シンセ・オルガン', organ: 'シンセ・オルガン' };
+  async function names(segs, live) {
+    for (const g of segs) { g.nm = {}; for (const k of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+      const j = KEY12.indexOf(k); if (g.lv[j] < OFFP || !live()) continue; const [L, R] = g.pcm[j + 1].map(real), o = new OfflineAudioContext(2, Math.ceil(L.length * SR / SR_), SR), b = o.createBuffer(2, L.length, SR_), n = o.createBufferSource(), v = o.createGain(); b.copyToChannel(L, 0); b.copyToChannel(R, 1);
+      let e = 0; for (let i = 0; i < L.length; i++) e += L[i] * L[i] + R[i] * R[i]; v.gain.value = Math.min(30, .1 / Math.sqrt(e / L.length / 2 + 1e-12)); n.buffer = b; n.connect(v).connect(o.destination); n.start();
+      const h = await hearInstruments(await o.startRendering(), () => {}, true); if (!h) return; const S1 = {}; for (const q in KIND) S1[KIND[q]] = Math.max(S1[KIND[q]] || 0, h[q].m); const [x, y] = Object.entries(S1).sort((p, q) => q[1] - p[1]); if (x[1] >= .05 && x[1] >= 2.5 * y[1]) g.nm[k] = x[0]; } }
+  }
+  const pow = (x) => Math.pow(10, x / 10), sum_ = (x) => 10 * Math.log10(x.reduce((a, v) => a + pow(v), 0));
   function view(g) {
-    const [v, d, b, o] = g.lv, L = voiced() ? [['vocals', v], ['drums', d], ['bass', b], ['other', o]] : [['drums', d], ['bass', b], ['other', 10 * Math.log10(pow(v) + pow(o))]], top = Math.max(...L.map((x) => x[1]));
-    return L.map(([k, x]) => ({ k, n: NAME[k], d: Math.round(top - x), off: x < OFFLV }));
+    const lv = Object.fromEntries(KEY12.map((k, i) => [k, g.lv[i]])), L = (fine ? KEY12.map((k) => [k, lv[k]]) : ROUGH.map(([k, m]) => [k, sum_(m.map((q) => lv[q]))])).filter(([k]) => res.sing || k[0] !== 'v'), top = Math.max(...L.map((x) => x[1]));
+    return L.map(([k, x]) => ({ k, n: NAME[k], g: fine && g.nm && g.nm[k] || '', d: Math.round(top - x), top: x === top, off: x < (/^p\d/.test(k) ? OFFP : k === 'd3' ? OFFC : OFFLV) }));
   }
   function words(V) {
-    const L = V.filter((x) => !x.off).sort((a, b) => a.d - b.d); if (L.length < 2) return `ほとんど${L[0].n}だけの所です。`; const [a, b] = L;
+    const L = V.filter((x) => !x.off).sort((a, b) => a.d - b.d || b.top - a.top); if (L.length < 2) return `ほとんど${L[0].n}だけの所です。`; const [a, b] = L, near = L.filter((x) => x.d < 2);
     const far = L.filter((x) => x !== a && (L.length === 2 || x !== b) && x.d >= 5).pop();
-    return (b.d < 2 ? `${a.n}と${b.n}が、同じくらいの大きさで鳴る所です。` : L.length === 2 ? `${a.n}が大きく、${b.n}は ${b.d} dB 小さい所です。` : `${a.n}がいちばん大きく、次が${b.n}（−${b.d} dB）の所です。`)
+    return (b.d < 2 ? `${near.length > 2 ? near.slice(0, 3).map((x) => x.n).join('・') + (near.length > 3 ? 'など' : '') : `${a.n}と${b.n}`}が、同じくらいの大きさで鳴る所です。` : L.length === 2 ? `${a.n}が大きく、${b.n}は ${b.d} dB 小さい所です。` : `${a.n}がいちばん大きく、次が${b.n}（−${b.d} dB）の所です。`)
       + (far ? `${L.length === 2 ? '' : `いちばん小さいのは${far.n}（−${far.d} dB）です。`}<b>${far.n}が、うしろに埋もれずに聞こえるか</b>を確かめてください。` : '大きさが近いので、1 つずつ追いかけられるかを確かめてください。');
   }
   function draw() {
     const e = $('parts'), s = song(); if (!e || !s) return; if (ask && askId !== s.id) ask = 0; askId = s.id; const can = urls.has(s.id), head = '<h3>楽器のパートに分ける<span class="pick">試作</span></h3><div class="body">', mine = job && job.id === s.id, r = res && res.id === s.id ? res : null;
-    let h = head + `<p class="mean">${voiced() ? '声・' : ''}ドラム・ベース・ほかの楽器の、どれが大きくて、どれが小さいか</p>`;
+    let h = head + '<p class="mean">声やドラム、位置ごとの楽器のうち、どれが大きくて、どれが小さいか</p>';
     if (mine) h += '<div class="note"><p id="ptT" role="status"></p><div class="prog"><i id="ptB"></i></div><p class="sub" style="margin:10px 0 0">終わるまで、この画面を開いたままにしてください。</p><p class="row" style="margin:12px 0 0"><button type="button" class="link" data-pt="stop">やめる</button></p></div>';
-    else if (r) h += r.segs.map((g, i) => { const V = view(g); return `<div class="stem"><h4>${range(g.q)}　${g.q.n}</h4><p class="find">${words(V)}</p><dl class="stlv">${V.map((x) => `<dt>${x.n}</dt><dd><i style="width:${x.off ? 0 : Math.max(4, Math.round((1 - x.d / 24) * 100))}%"></i></dd><dd>${x.off ? 'ほとんどなし' : x.d ? `−${x.d} dB` : 'いちばん大きい'}</dd>`).join('')}</dl><div class="chips" role="group" aria-label="${range(g.q)} で鳴らす音"><button type="button" class="chip" data-pt="${i}/mix">元の曲</button>${V.map((x) => (x.off ? '' : `<button type="button" class="chip" data-pt="${i}/${x.k}">${x.n}だけ</button>`)).join('')}</div></div>`; }).join('') + `<p class="how">1 つのパートだけを聴いてから「元の曲」に戻し、<b>同じ音を探してください。</b>鳴らしたまま切り替えられます。もう一度押すと止まります。</p><p class="sub">AI が分けた音なので、にごりや、ほかのパートの漏れがあります。大きさも推測で、数 dB ずれることがあります。<b>機材の良し悪しは、「元の曲」で決めてください。</b>ギターやピアノは「ほかの楽器」に入ります。${voiced() ? '' : '歌のある曲なら、上の「曲の種類」を「歌のある曲」にすると、声も出ます。'}</p>`;
+    else if (r) h += `<div class="seg" role="group" aria-label="分け方" style="margin:0 0 14px"><button type="button" data-pt="fine" aria-pressed="${fine}">12 種類</button><button type="button" data-pt="rough" aria-pressed="${!fine}">5 種類</button></div>${r.sing !== voiced() ? '<p class="note">曲の種類が変わりました。<button type="button" class="link" data-pt="go">今の種類で分け直す</button></p>' : ''}` + r.segs.map((g, i) => { const V = view(g); return `<div class="stem"><h4>${range(g.q)}　${g.q.n}</h4><p class="find">${words(V)}</p><div class="strows" role="group" aria-label="${range(g.q)} で鳴らす音"><button type="button" class="strow" data-pt="${i}/mix"><b>元の曲</b></button>${V.filter((x) => !x.off).map((x) => `<button type="button" class="strow" data-pt="${i}/${x.k}"><b>${x.n}${x.g ? `<small>${x.g}かも</small>` : ''}</b><span><i style="width:${Math.max(4, Math.round((1 - x.d / 24) * 100))}%"></i></span><em>${x.d ? `−${x.d} dB` : x.top ? '最大' : 'ほぼ同じ'}</em></button>`).join('')}</div>${V.some((x) => x.off) ? `<p class="sub" style="margin:10px 0 0">${V.filter((x) => x.off).length > 5 ? `ほかの ${V.filter((x) => x.off).length} 種類は、ほとんど鳴っていません。` : `ほとんど鳴っていない：${V.filter((x) => x.off).map((x) => x.n).join('、')}`}</p>` : ''}</div>`; }).join('') + `<p class="how">名前の行を押すと、その音だけが鳴ります。1 つ聴いてから「元の曲」に戻し、<b>同じ音を探してください。</b>鳴らしたまま切り替えられます。もう一度押すと止まります。</p><p class="sub">AI が分けた音なので、にごりや、ほかのパートの漏れがあります。大きさも推測で、数 dB ずれることがあります。<b>機材の良し悪しは、「元の曲」で決めてください。</b></p><details class="sthow"><summary>12 種類の分け方と、正確さ</summary><ul class="sub"><li><b>メインの声・声の広がり</b>：声のうち、真ん中で鳴る分と、それより外で鳴る分（コーラスや響き）。</li><li><b>キック・スネア・シンバル</b>：ドラムを、音の高さで大まかに分けたもの。スネアとシンバルは混ざりやすいです。</li><li><b>ピアノ</b>：生のピアノに近い音。電子ピアノはほかの楽器に、逆に鉄琴などがここに入ることがあります。</li><li><b>左端〜右端の楽器</b>：残りの音を、聞こえる位置で分けたもの。同じ位置で鳴る楽器は、いっしょに出ます。「ギターかも」などは推測の名前で、はっきりしないときは出しません。</li><li>答えの分かる合成の 32 曲で試すと、鳴っている音の 9 割を出し、4 dB 以上の大きさの差は 95 % で順番が合いました。市販の曲では、これより外れると思います。</li></ul></details><p class="sub">${voiced() ? '' : '歌のある曲なら、上の「曲の種類」を「歌のある曲」にして、もう一度分けると、声も出ます。'}</p>`;
+    else if (!WEB) h += '<p style="margin:0">この機能は、サイトで開いたときに使えます。</p>';
     else if (!can) h += `<p style="margin:0">${s.tab ? 'タブから取り込んだ曲は、音を残していないので分けられません。曲のファイルを読み込むと使えます。' : '曲を読み込み直すと使えます。'}</p>`;
-    else h += `${err ? `<p class="note">${err}</p>` : ''}<p style="margin:0 0 12px">聴きどころを 4 か所まで選んで、AI でパートに分けます。どのパートが小さいかが分かり、1 つずつ鳴らせます。</p>${have_ ? '' : `<div class="caut" id="ptCaut"><b>押す前に読んでください</b><ul><li>最初の 1 回だけ、<b>約 90 MB</b> のデータを読み込みます。<b>Wi-Fi につないでから</b>押してください。スマホの回線だと、そのぶんデータ通信量を使います。</li><li>終わるまで、この画面を開いたままにしてください。スマホでは時間がかかることがあります。</li><li>間違えて始めないように、<b>最初だけ 2 回押す</b>と始まります。</li></ul>${navigator.connection && navigator.connection.type === 'cellular' ? '<p>今は、スマホの回線につながっているようです。</p>' : ''}</div>`}<div class="row" style="margin:0"><button type="button" class="btn${ask ? ' main' : ''}" id="ptGo" data-pt="go"${job ? ' disabled' : ''}>${ask ? 'もう一度押すと始まります（約 90 MB）' : have_ || yes ? 'パートに分ける' : 'パートに分ける（約 90 MB）'}</button>${ask ? '<button type="button" class="link" data-pt="no">やめる</button>' : ''}</div><p class="sub" style="margin:10px 0 0">${job ? '今、ほかの曲を分けています。' : ''}${have_ ? '約 90 MB のデータは、読み込みずみです。' : ''}曲はどこにも送らず、この端末の中だけで調べます。</p>`;
+    else h += `${err ? `<p class="note">${err}</p>` : ''}<p style="margin:0 0 12px">聴きどころを 4 か所まで選んで、声・ドラム・ベース・ピアノ・ほかの楽器を、<b>12 種類まで</b>細かく分けます。どれが小さいかが分かり、1 つずつ鳴らせます。きれいに分かれないものもあります。</p>${have_ ? '' : `<div class="caut" id="ptCaut"><b>押す前に読んでください</b><ul><li>最初の 1 回だけ、<b>約 110 MB</b> のデータを読み込みます。<b>Wi-Fi につないでから</b>押してください。スマホの回線だと、そのぶんデータ通信量を使います。</li><li>終わるまで、この画面を開いたままにしてください。スマホでは時間がかかることがあります。</li><li>間違えて始めないように、<b>最初だけ 2 回押す</b>と始まります。</li></ul>${navigator.connection && navigator.connection.type === 'cellular' ? '<p>今は、スマホの回線につながっているようです。</p>' : ''}</div>`}<div class="row" style="margin:0"><button type="button" class="btn${ask ? ' main' : ''}" id="ptGo" data-pt="go"${job ? ' disabled' : ''}>${ask ? 'もう一度押すと始まります（約 110 MB）' : have_ || yes ? 'パートに分ける' : 'パートに分ける（約 110 MB）'}</button>${ask ? '<button type="button" class="link" data-pt="no">やめる</button>' : ''}</div><p class="sub" style="margin:10px 0 0">${job ? '今、ほかの曲を分けています。' : ''}${have_ ? '約 110 MB のデータは、読み込みずみです。' : ''}曲はどこにも送らず、この端末の中だけで調べます。</p>`;
     e.innerHTML = h + '</div>'; e.classList.toggle('done', !!r && !mine); bar(); lit();
   }
   function bar() { if (!$('ptB') || !job) return; $('ptB').style.width = Math.round(job.p * 100) + '%'; if ($('ptT').textContent !== job.t) $('ptT').textContent = job.t; }
-  const lit = () => { const e = $('parts'); if (e) e.querySelectorAll('.chip').forEach((b) => { const x = !!on && res && res.id === S.cur && b.dataset.pt === `${on.i}/${on.k}`; b.classList.toggle('on', x); b.setAttribute('aria-pressed', String(x)); }); };
+  const lit = () => { const e = $('parts'); if (e) e.querySelectorAll('.strow').forEach((b) => { const x = !!on && res && res.id === S.cur && b.dataset.pt === `${on.i}/${on.k}`; b.classList.toggle('on', x); b.setAttribute('aria-pressed', String(x)); }); };
   function hush() { if (!on) return; const o = on; on = null; try { o.out.gain.setTargetAtTime(0, ctx.currentTime, .01); setTimeout(() => { for (const x of o.src) x.stop(); o.out.disconnect(); if (!on) ctx.suspend(); }, 80); } catch (e) { /* もう止まっている */ } lit(); }
   // 同じ所の全部の音をいっしょに回しておき、聞こえる音だけを替える。切り替えても、曲の位置が変わらない
-  const mixOf = (k) => (k === 'mix' ? [0] : k === 'vocals' ? [1] : k === 'drums' ? [2] : k === 'bass' ? [3] : voiced() ? [4] : [1, 4]);
+  const mixOf = (k) => (k === 'mix' ? [0] : ((ROUGH.find((q) => q[0] === k) || [0, [k]])[1]).map((q) => KEY12.indexOf(q) + 1));
   function play_(i, k) {
     if (on && on.i === i && on.k === k) return hush(); if (!on || on.i !== i) {
-      stop(); ctx = ctx || new AudioContext(); ctx.resume(); const out = ctx.createGain(), g = res.segs[i]; out.connect(ctx.destination); const gain = [], src = g.pcm.map(([L, R]) => { const b = ctx.createBuffer(2, L.length, SR_), n = ctx.createBufferSource(), v = ctx.createGain(); b.copyToChannel(L, 0); b.copyToChannel(R, 1); n.buffer = b; n.loop = true; v.gain.value = 0; n.connect(v).connect(out); gain.push(v); return n; });
+      stop(); ctx = ctx || new AudioContext(); ctx.resume(); const out = ctx.createGain(), g = res.segs[i]; out.connect(ctx.destination); const gain = [], src = g.pcm.map((x) => { const [L, R] = x.map(real); const b = ctx.createBuffer(2, L.length, SR_), n = ctx.createBufferSource(), v = ctx.createGain(); b.copyToChannel(L, 0); b.copyToChannel(R, 1); n.buffer = b; n.loop = true; v.gain.value = 0; n.connect(v).connect(out); gain.push(v); return n; });
       const t = ctx.currentTime + .03; src.forEach((n) => n.start(t)); on = { i, k, src, gain, out };
     }
     on.k = k; const L = mixOf(k); on.gain.forEach((v, j) => v.gain.setTargetAtTime(L.includes(j) ? 1 : 0, ctx.currentTime, .008)); lit();
   }
-  function click(t) { const d = t.dataset.pt; if (d === 'go') return go(); if (d === 'no') { ask = 0; draw(); return $('ptGo').focus({ preventScroll: true }); } if (d === 'stop') { if (job && job.w) job.w.terminate(); job = null; draw(); look(); return toast('分けるのをやめました。'); } if (d) { const [i, k] = d.split('/'); play_(+i, k); } }
+  function click(t) { const d = t.dataset.pt; if (d === 'go') return go(); if (d === 'fine' || d === 'rough') { hush(); fine = d === 'fine'; draw(); return $('parts').querySelector(`[data-pt=${d}]`).focus(); } if (d === 'no') { ask = 0; draw(); return $('ptGo').focus({ preventScroll: true }); } if (d === 'stop') { if (job && job.w) job.w.terminate(); job = null; draw(); look(); return toast('分けるのをやめました。'); } if (d) { const [i, k] = d.split('/'); play_(+i, k); } }
   document.addEventListener('click', (e) => { if (on && e.target.closest('[data-view], [data-rev]')) hush(); });      // 感想の画面には止めるボタンがないので、移るときに止める
   return { draw, hush, click };
 })();

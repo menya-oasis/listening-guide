@@ -1,8 +1,9 @@
-// 曲を、声・ドラム・ベース・その他に分ける。画面を止めないように、裏側で動かす。音は端末の外へ出さない
-// 方式: Spleeter (Deezer, 2020) の 4 パートのモデル。大きさの図 (4096 点, 1024 ずつ, 11 kHz まで) から各パートの大きさを推測し、2 乗の割合で元の音を分ける
+// 曲を、声・ドラム・ベース・ピアノ・その他 (位置で 5 つ) に分け、声とドラムもさらに分けて、12 種類にする。画面を止めないように、裏側で動かす。音は端末の外へ出さない
+// 方式: Spleeter (Deezer, 2020) の 5 パートのモデル。大きさの図 (4096 点, 1024 ずつ, 11 kHz まで) から各パートの割合を推測し、2 乗の割合で元の音を分ける
+// その他は、左右の強さの差で 5 つに分ける (Barry ほか, 2004, DAFx の考え方。位置だけを見るので、同じ位置の楽器は分けられない)。声は真ん中とそれ以外、ドラムは音の高さで 3 つに分ける (大まか)
 importScripts('ort.wasm.min.js');
-const SR = 44100, N = 4096, HOP = 1024, FR = 512, BIN = 1024, LEN = (FR - 4) * HOP, BOX = 'parts-test-data';
-const PARTS = ['vocals', 'drums', 'bass', 'other'], SIZE = { wasm: 11246032, vocals: 19661009, drums: 19661008, bass: 19661007, other: 19661008 }, ALL = Object.values(SIZE).reduce((a, b) => a + b);
+const SR = 44100, N = 4096, HOP = 1024, FR = 512, BIN = 1024, LEN = (FR - 4) * HOP, BOX = 'listening-guide-parts';
+const PARTS = ['vocals', 'piano', 'drums', 'bass', 'other'], SIZE = { wasm: 11246032, vocals: 19660967, piano: 19660966, drums: 19660966, bass: 19660965, other: 19660966 }, ALL = Object.values(SIZE).reduce((a, b) => a + b);
 const say = (type, x) => postMessage({ type, ...x });
 
 /* ---------- データを読む。2 回目からは、ブラウザに取っておいたものを使う ---------- */
@@ -22,6 +23,8 @@ function fft(re, im, inv) {
   for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
   for (let s = 2; s <= N; s <<= 1) { const h = s >> 1, st = N / s; for (let i = 0; i < N; i += s) for (let k = 0, w = 0; k < h; k++, w += st) { const c = cs[w], d = inv ? sn[w] : -sn[w], a = i + k, b = a + h, x = re[b] * c - im[b] * d, y = re[b] * d + im[b] * c; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; } }
 }
+// 試作のころに読み込んだデータが残っていたら消す
+const tidy = async () => { try { await caches.delete('parts-test-data'); } catch (e) { /* 消せなくても動く */ } };
 // 1 か所ぶん (約 11.8 秒) の、左右の大きさの図
 function analyze(L, R) {
   const x = new Float32Array(2 * FR * BIN), re = new Float64Array(N), im = new Float64Array(N), S = [];
@@ -33,12 +36,17 @@ function analyze(L, R) {
   return { x, S };
 }
 // 推測した大きさ E (パートごと) から、p 番目のパートの音を作る。11 kHz より上は、その手前 (7.5〜11 kHz) の割合を使う
-function build(S, E, sum, p) {
+// 残す割合を決める関数 (q: 左右の位置 −1〜1、k: 高さ)。足すと 1 になる組にしてある
+const edge = (v) => 1 / (1 + Math.exp(-v / .05)), Q = [-.62, -.17, .17, .62], zone = (i) => (q) => (i ? edge(q - Q[i - 1]) : 1) - (i < 4 ? edge(q - Q[i]) : 0), mid = (q) => edge(q + .2) - edge(q - .2);
+const oct = (hz, w) => Float64Array.from({ length: N / 2 + 1 }, (_, k) => 1 / (1 + Math.exp(-Math.log2(Math.max(1, k * SR / N) / hz) / w))), LO = oct(150, .12), HI = oct(5500, .2);
+function build(S, E, sum, p, part) {
   const L = new Float32Array(LEN), R = new Float32Array(LEN), re = new Float64Array(N), im = new Float64Array(N), g = [new Float64Array(N / 2 + 1), new Float64Array(N / 2 + 1)];
   for (let f = 0; f < FR; f++) {
     for (let c = 0; c < 2; c++) { const o = (c * FR + f) * BIN; let a = 0, t = 1e-12; for (let k = 0; k < BIN; k++) { g[c][k] = (E[p][o + k] + 2.5e-11) / (sum[o + k] + 1e-10); if (k >= 700) { a += E[p][o + k]; t += sum[o + k]; } } g[c].fill(a / t, BIN); }
     const [A, B] = S[f];
-    for (let k = 0; k <= N / 2; k++) { const m = (N - k) & (N - 1), a = (A[k] + A[m]) / 2 * g[0][k], b = (B[k] - B[m]) / 2 * g[0][k], c = (B[k] + B[m]) / 2 * g[1][k], d = (A[m] - A[k]) / 2 * g[1][k]; re[k] = a - d; im[k] = b + c; if (m !== k) { re[m] = a + d; im[m] = c - b; } }
+    for (let k = 0; k <= N / 2; k++) { const m = (N - k) & (N - 1); let a = (A[k] + A[m]) / 2 * g[0][k], b = (B[k] - B[m]) / 2 * g[0][k], c = (B[k] + B[m]) / 2 * g[1][k], d = (A[m] - A[k]) / 2 * g[1][k];
+      if (part) { const w = part(Math.atan2(Math.hypot(c, d), Math.hypot(a, b) + 1e-12) * 4 / Math.PI - 1, k); a *= w; b *= w; c *= w; d *= w; }
+      re[k] = a - d; im[k] = b + c; if (m !== k) { re[m] = a + d; im[m] = c - b; } }
     fft(re, im, true); const o = (f - 3) * HOP; for (let i = 0; i < N; i++) { const j = o + i; if (j < 0 || j >= LEN) continue; const w = win[i] / N / 1.5; L[j] += re[i] * w; R[j] += im[i] * w; }      // 窓の 2 乗を 4 つ重ねた和が 1.5
   }
   return [L, R];
@@ -56,18 +64,20 @@ onmessage = async ({ data }) => {
   try {
     const { segs } = data, base = new URL('./', location.href).href;
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = base; ort.env.wasm.wasmBinary = (await load('wasm', base + 'ort-wasm-simd-threaded.wasm')).buffer;
-    const bytes = {}; for (const p of PARTS) bytes[p] = await load(p, base + `models/${p}4.onnx`);
+    const bytes = {}; for (const p of PARTS) bytes[p] = await load(p, base + `models/${p}5.onnx`);
     const X = segs.map((s) => analyze(s.L, s.R)), E = segs.map(() => []); let step = 0; const steps = PARTS.length * segs.length + 1; say('work', { p: .02 });
     for (const p of PARTS) {
       const ses = await ort.InferenceSession.create(bytes[p], { executionProviders: ['wasm'] }); bytes[p] = null;
-      for (let i = 0; i < segs.length; i++) { const r = await ses.run({ x: new ort.Tensor('float32', X[i].x, [2, 1, FR, BIN]) }), y = Float32Array.from(r.y.data); for (let k = 0; k < y.length; k++) y[k] *= y[k]; E[i].push(y); say('work', { p: ++step / steps }); }
+      for (let i = 0; i < segs.length; i++) { const r = await ses.run({ x: new ort.Tensor('float32', X[i].x, [2, 1, FR, BIN]) }), y = Float32Array.from(r.y.data); E[i].push(y); say('work', { p: ++step / steps }); }
       await ses.release();
     }
     for (let i = 0; i < segs.length; i++) {
-      const s = segs[i], sum = new Float32Array(E[i][0].length); for (const e of E[i]) for (let k = 0; k < sum.length; k++) sum[k] += e[k];
-      const w = PARTS.map((_, p) => build(X[i].S, E[i], sum, p)), all = [s.L, s.R], lv = [all, ...w].map((x) => loud(x, s.a, s.b)), pcm = [all, ...w].map((x) => cut(x, s.a, s.b)); E[i] = X[i] = null;
+      const s = segs[i], F = E[i], sum = new Float32Array(F[0].length);
+      for (let k = 0; k < sum.length; k++) { let h = -1e9, z = 0; for (const e of F) if (e[k] > h) h = e[k]; for (const e of F) z += e[k] = Math.exp(e[k] - h); for (const e of F) { const v = e[k] / z * X[i].x[k]; sum[k] += e[k] = v * v; } }      // 割合 (足すと 1) × 元の大きさ、の 2 乗
+      const at = (n) => PARTS.indexOf(n); if (!data.sing) { const v = F[at('vocals')], e = F[at('other')]; for (let k = 0; k < e.length; k++) { e[k] += v[k]; v[k] = 0; } }      // 歌のない曲では、旋律を声と取り違えやすいので、ほかの楽器に入れる
+      const cut_ = [['vocals', mid], ['vocals', (q) => 1 - mid(q)], ['drums', (q, k) => 1 - LO[k]], ['drums', (q, k) => LO[k] * (1 - HI[k])], ['drums', (q, k) => LO[k] * HI[k]], ['bass'], ['piano'], ...[0, 1, 2, 3, 4].map((z) => ['other', zone(z)])], w = cut_.map(([n, f]) => (n === 'vocals' && !data.sing ? [new Float32Array(LEN), new Float32Array(LEN)] : build(X[i].S, F, sum, at(n), f))), all = [s.L, s.R], lv = [all, ...w].map((x) => loud(x, s.a, s.b)), pcm = [all, ...w].map((x, j) => { const y = cut(x, s.a, s.b); return j ? y.map((v) => Int16Array.from(v, (z) => Math.max(-32767, Math.min(32767, Math.round(z * 32767))))) : y; });      // 分けた音は 16 ビットで持ち、メモリを半分にする E[i] = X[i] = null;
       postMessage({ type: 'seg', i, mix: lv[0], lv: lv.slice(1), pcm }, pcm.flat().map((x) => x.buffer));
     }
-    say('done');
+    await tidy(); say('done');
   } catch (e) { say('fail', { why: String(e && e.message || e) }); }
 };

@@ -1,4 +1,4 @@
-models/*.onnx は、Deezer の Spleeter (https://github.com/deezer/spleeter) が公開している 4 パートの学習ずみモデル (v1.4.0 の 4stems) を、ONNX 形式・16 ビットに変えたものです。
+models/*.onnx は、Deezer の Spleeter (https://github.com/deezer/spleeter) が公開している 5 パートの学習ずみモデル (v1.4.0 の 5stems) を、ONNX 形式・16 ビットに変えたものです。
 論文 (Hennequin ほか, 2020, https://doi.org/10.21105/joss.02154) に、コードと学習ずみモデルを MIT License で配布すると書かれています。
 
 MIT License
