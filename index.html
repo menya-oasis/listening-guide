@@ -1527,11 +1527,15 @@ async function measure(buf, onProgress) {
     const w = Math.round(WIN * fsA), idx = (i) => Math.round(i / fsB * fsA), mv = new Float64Array(na); for (let f = 4; f < na; f++) mv[f] = Math.min(12, Math.abs(cv[f] - cv[f - 4]));
     const cs = new Float64Array(na + 1); for (let f = 0; f < na; f++) cs[f + 1] = cs[f] + mv[f];
     const rest = (i) => R8.low[i] * .3 + R8.lm[i] * .5 + R8.pres[i] + R8.air[i] - R8.cen[i] * .8;
-    m.vox = spot((i) => { const a = idx(i), b = Math.min(na, a + w); return dB(R8.cen[i]) - dB(Math.max(1e-14, rest(i))) + 1.2 * (cs[b] - cs[a]) / Math.max(1, b - a); });
+    // near: その所の近さの手がかり。find_: tr (秒ごとの歌らしさ) があれば、前奏や間奏の楽器を声と取り違えないように、それを足して選ぶ。重み 5 は、声だけの録音がある曲で作った 30 曲で決めた
+    const near = (vox) => { const m = { vox };
     const fa0 = Math.round(m.vox[0] * fsA), fa1 = Math.min(na, Math.round(m.vox[1] * fsA)), fb0 = Math.round(m.vox[0] * fsB), fb1 = Math.min(nb, Math.round(m.vox[1] * fsB)), sum = (x) => { let s = 0; for (let i = fb0; i < fb1; i++) s += x[i]; return s; };
     const seg = cv.subarray(fa0, fa1), hi = pct(seg, .95), d = []; for (let f = 5; f < seg.length; f++) if (seg[f - 5] > hi - 14) d.push(seg[f] - seg[f - 5]);
     const c = sum(C.cen), tot = sum(C.lm) + sum(C.pres) + sum(C.air) + sum(C.sib);
-    m.v = { prom: dB(c) - dB(Math.max(1e-14, tot - c)), cs: dB(c) - dB(sum(C.cenS)), fall: d.length ? -pct(d, .05) : 0, ...nearness(L, R, m.vox[0]) };
+    m.v = { prom: dB(c) - dB(Math.max(1e-14, tot - c)), cs: dB(c) - dB(sum(C.cenS)), fall: d.length ? -pct(d, .05) : 0, ...nearness(L, R, m.vox[0]) }; return m; };
+    const find_ = (tr) => near(spot((i) => { const a = idx(i), b = Math.min(na, a + w), t0 = i / fsB; let s = 0, n = 0; if (tr) for (let j = 0; j < tr.t.length; j++) if (tr.t[j] >= t0 - .2 && tr.t[j] <= t0 + WIN + .2) { s += tr.v[j]; n++; }
+      return dB(R8.cen[i]) - dB(Math.max(1e-14, rest(i))) + 1.2 * (cs[b] - cs[a]) / Math.max(1, b - a) + (tr ? 5 * (n ? s / n : -9) : 0); }));
+    Object.assign(m, find_()); m.revox = find_;
   }
   { const w = Math.max(1, Math.round(4 * fsB)), k4 = roll(C.k, 4), s4 = roll(C.cenS, 4), c4 = roll(C.cen, 4); let bj = 0, bw = 0;
     for (let i = 0; i + w < k4.length; i++) { const now = loud(k4[i + w]), was = loud(k4[i]); if (now < songLoud - 4 || was < songLoud - 32) continue;
@@ -1616,7 +1620,8 @@ function guide(m, kind) {
       val: (m.mono ? '左右が同じ音' : `左右の差の成分は、真ん中の音より ${Math.abs(m.width).toFixed(0)} dB ${m.width < 0 ? '小さい' : '大きい'}`) + `／余韻だけの所 ${m.tails} か所`, limit: '前後の奥行きは測れません。横の広さは、左右の音の違いの大きさです。片側だけで鳴る音があっても、広めに出ます。余韻は、音が止まってから 18 dB 以上小さくなる所を数えています。' }); }
   { // 定位
     const G = ['低い音（ベースなど）', '中くらいの高さの音（ギターや鍵盤など）', '高い音（シンバルなど）'], c = [];
-    if (!m.mono) m.side.forEach((s, g) => { for (const [x, n] of [[s.L, '左'], [s.R, '右']]) if (x.v >= .25) c.push({ v: x.v * (g ? 1 : .8), g, n, x }); });
+    const mid = Math.max(m.bands[1], m.bands[2]), faint = [m.bands[0] < mid - 18, false, Math.max(m.bands[3], m.bands[4]) < mid - 40];      // 中くらいの音よりずっと弱い高さは、片寄っていても聞き取れない
+    if (!m.mono) m.side.forEach((s, g) => { if (!faint[g]) for (const [x, n] of [[s.L, '左'], [s.R, '右']]) if (x.v >= .25) c.push({ v: x.v * (g ? 1 : .8), g, n, x }); });
     c.sort((a, b) => b.v - a.v); const use = []; for (const e of c) if (use.length < 3 && !use.some((u) => u.g === e.g && u.n === e.n)) use.push(e);
     if (m.twinSpot && use.length > 2) use.sort((a, b) => b.v - a.v).length = 2; const tw = !m.mono && m.twinSpot, top = use.length ? Math.max(...use.map((e) => e.x.v)) : 0, both = !m.mono && m.width >= -12;
     P.push({ k: 'pan', pro: '真ん中の像の大きさと、にじみ。端の音が頭の中で止まるか、外に出るか。', name: '定位', mean: '音がどこから聞こえるか', fig: m.mono ? '' : 'pan', score: m.mono ? 0 : Math.max(tw ? curve(m.twin, [[.37, 62], [.55, 80], [.75, 92]]) : 0, use.length ? curve(top, [[.25, 50], [.5, 75], [.8, 92]]) : 0, both ? 42 : 20),
@@ -1627,7 +1632,7 @@ function guide(m, kind) {
   { // 帯域
     const other = kind === 'piano' || kind === 'orch';
     const dv = bandDev(m), hi = dv.map((v, i) => [v, i]).filter(([v]) => v >= 3.5).sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]).sort().map((i) => BN[i]), lo = dv.map((v, i) => [v, i]).filter(([v]) => v <= -3.5).sort((a, b) => a[0] - b[0]).slice(0, 2).map((x) => x[1]).sort().map((i) => BN[i]);
-    const noLow = dv[0] <= -10, noHigh = dv[4] <= -10, spots = []; if (!noLow) spots.push(sp(m.bassSpot, '低音がいちばん強い所', 'ほかの音が隠れずに聞こえるかを確かめてください。')); if (!noHigh) spots.push(sp(m.airSpot, '高音がいちばん強い所', 'きれいに伸びるか、耳に刺さらないかを確かめてください。')); if (!spots.length) spots.push(sp(m.lmSpot, '中低音がいちばん厚い所', 'こもらずに聞こえるかを確かめてください。'));
+    const noLow = dv[0] <= -10, noHigh = dv[4] <= -10, spots = []; if (!noLow) spots.push(sp(m.bassSpot, '低音がいちばん強い所', 'ほかの音が隠れずに聞こえるかを確かめてください。')); if (!noHigh) spots.push(sp(m.cut && m.cut < 12000 ? m.stingSpot : m.airSpot, '高音がいちばん強い所', 'きれいに伸びるか、耳に刺さらないかを確かめてください。')); if (!spots.length) spots.push(sp(m.lmSpot, '中低音がいちばん厚い所', 'こもらずに聞こえるかを確かめてください。'));
     P.push({ k: 'band', pro: '中低音から中音へのつながりと、2〜5 kHz の張り出し。低音の量につられて、声の太さが変わらないか。', name: '帯域', mean: '低い音から高い音までのバランス', fig: 'band', dv, score: curve(Math.max(...dv.map(Math.abs)), [[2, 42], [5, 50], [10, 78], [16, 88]]) * (other ? .6 : 1), spots,
       find: (other ? 'ポップスと比べると、' : '') + (hi.length ? `${hi.join('と')}が多めの曲です。` : lo.length ? `${lo.join('と')}が少なめの曲です。` : '低い音から高い音まで、かたよりの少ない曲です。') + (hi.length && lo.length ? `${lo.join('と')}は少なめです。` : ''),
       how: dv[0] >= 4 || (dv[1] >= 4 && dv[0] > -4) ? '低音が鳴っているあいだ、声やほかの楽器が隠れずに聞こえるかを確かめてください。' : dv[4] >= 4 || dv[3] >= 4 ? '高い音がきれいに伸びるか、耳に刺さらないかを確かめてください。' : '低い音だけ、高い音だけ、と順に意識して、どれも聞こえるかを確かめてください。',
@@ -1641,7 +1646,7 @@ function guide(m, kind) {
       val: (flat(m) ? '' : `真ん中の音は、左右の音より ${m.v.cs > 40 ? '40 dB 以上' : Math.abs(m.v.cs).toFixed(0) + ' dB'} ${m.v.cs >= 0 ? '強い' : '弱い'}／`) + `音の切れぎわの速さ ${m.v.fall.toFixed(0)}（大きいほど響きが少ない）` + (voice ? `／声の広さ ${vw ? vw.w : 'はっきりせず'}` : ''), limit: (flat(m) ? 'この曲は左右の差がほとんどないので、音の切れぎわだけから推測しています。ふつうの曲より外れやすい、参考の値です。' : '') + (vw ? '声の広さは、声だけを取り出して測ったものではなく、左右の差だけを AI に聞かせて、声が残るかで決めています。' : '') + '距離そのものは測れません。響きの少なさ、真ん中の音の強さ、' + (voice ? '声' : '音') + 'の高さの規則正しさからの推測です。答えの分かっている合成音では、4 回に 3 回ほど当たりました。真ん中で鳴る楽器を、声と取り違えることがあります。' }); }
   { // 重なり
     const s = curve(m.dens, [[.3, 10], [.55, 40], [.72, 52], [.8, 66], [.88, 88]]), c = lv(s, 40, 60);
-    P.push({ k: 'dens', pro: '大きい音の裏で、弱い音（コーラスや伴奏の持続音）が残るか。左右で分かれているのか、前後で分かれているのか。', name: '音の分離', mean: 'たくさんの音を、別々に聴き分けられるか', score: s, spots: c ? [sp(m.densSpot, '音がいちばん重なる所', '楽器を 1 つ決めて、追いかけてください。')] : [], find: ['音の数が少なく、すき間の多い曲です。', '音がほどよく重なる曲です。', 'たくさんの音が重なる曲です。'][c],
+    P.push({ k: 'dens', pro: '大きい音の裏で、弱い音（コーラスや伴奏の持続音）が残るか。左右で分かれているのか、前後で分かれているのか。', name: '音の分離', mean: 'たくさんの音を、別々に聴き分けられるか', score: s, spots: c ? [sp(m.densSpot, '音がよく重なる所', '楽器を 1 つ決めて、追いかけてください。')] : [], find: ['音の数が少なく、すき間の多い曲です。', '音がほどよく重なる曲です。', 'たくさんの音が重なる曲です。'][c],
       how: '楽器を 1 つ決めて、それだけを最後まで追いかけてください。', good: ['音がほぐれる', '重なっていても、追いかけた音を見失わない'], bad: ['音がまとまる', 'ひとつのかたまりとして聞こえる'], val: `帯域が埋まっている割合は、曲全体で ${Math.round(m.dens * 100)} %、いちばん重なる所で ${Math.round(m.densTop * 100)} %`, limit: '楽器の数は数えられません。' }); }
   { // キレ
     const s = curve(m.rateTop, [[1, 5], [4, 40], [7, 65], [10, 90]]), c = lv(s, 40, 65);
@@ -1747,6 +1752,9 @@ async function hearInstruments(buf, onProgress, noSide) {
   }
   const dur = len / SR, res = {};
   YN.groups.forEach((g, i) => { const s = out[i]; let b = 0; for (let j = 1; j < s.length; j++) if (s[j] > s[b]) b = j; res[g[0]] = { m: s[b], p: pct(s, .85), n: s.filter((v) => v >= .2).length / s.length, a: Math.max(0, times[b] - 2.5), b: Math.min(dur, times[b] + 3.5) }; });
+  { // 歌の有無: 歌らしさが、ほかの楽器の反応に対して十分ある所の割合。1 か所だけの反応 (弦や笛を声と取り違えたもの) では「歌」としない。話し声やラップは「声」の反応で見る。境目は、歌の有無が分かっている 114 本で決めた
+    const at = (k) => out[YN.groups.findIndex((g) => g[0] === k)], S1 = at('sing'), V1 = at('vox'), riv = ['string', 'brass', 'wood', 'orch', 'mallet', 'guitar'].map(at), talk = pct(V1, .7) >= .3, lg = (p) => Math.log(clamp(p, 1e-4, .999) / (1 - clamp(p, 1e-4, .999)));
+    res.has = talk ? 1 : S1.filter((v, j) => v >= .0035 && v >= .2 * Math.max(...riv.map((r) => r[j]))).length / S1.length; res.tr = { t: times, v: (talk ? V1 : S1).map(lg) }; }
   if (noSide) { onProgress(1); return res; }                                    // 左右が同じ曲では、広さを調べても意味がない
   const lgt = (v) => Math.log(clamp(v, 5e-4, .999) / (1 - clamp(v, 5e-4, .999))), top = (o, g) => { let m = -99; for (const k of g[2]) if (o[k] > m) m = o[k]; return m; }, vi = YN.groups.findIndex((g) => g[0] === 'vox');
   const jobs = YN.groups.map((g, i) => ({ g, i, best: g[0] === 'sing' || g[0] === 'vox' || res[g[0]].m < .2 ? [] : out[i].map((v, j) => [v, j]).sort((x, y) => y[0] - x[0]).slice(0, 4).filter((x) => x[0] >= .1) })).filter((x) => x.best.length);
@@ -1781,7 +1789,7 @@ function render() {
   $('pick').textContent = s ? '別の曲を読み込む' : '曲を読み込む'; $('res').hidden = !s || Review.shown(); $('sample').hidden = $('about').hidden = !!s; if (!s) return;
   const can = urls.has(s.id), open = $('more') && $('more').open; let h = `<h2 style="overflow-wrap:anywhere">${esc(s.title)}</h2><p class="sum">${summary(s.m, kindOf(s))}</p>${quick()}`;
   if (s.sample) h += '<p class="note">使い方を見るためのサンプルです。自分の曲でも試してください。</p>';
-  h += `<fieldset class="kind"><legend>曲の種類（合わせると、説明の言葉が変わります）</legend><div class="seg">${KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${kindOf(s) === k}">${n}</button>`).join('')}</div></fieldset>`;
+  h += `<fieldset class="kind"><legend>曲の種類（自動で選んでいます。違うときは押し直すと、説明も変わります）</legend><div class="seg">${KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${kindOf(s) === k}">${n}</button>`).join('')}</div></fieldset>`;
   h += can ? '<button type="button" class="btn main big" id="full">通して聴く（聴きどころを表示）</button>' : s.tab ? `<div class="note">${s.part ? `<p><b>曲の一部（${Math.round(s.m.dur)} 秒ぶん）だけを測りました。</b>曲の傾向はだいたい分かりますが、もっと目立つ所が、ほかにあるかもしれません。「強弱」と「小さい音」は、最後まで測ると変わることがあります。</p>` : ''}<p>${s.yt ? '時間のボタンを押すと、動画のその場面が開きます。' : '下の時間を見ながら、動画のその場面を再生して聴いてください。'}</p>${s.late ? '<p><b>取り込みを始めたとき、もう音が鳴っていました。</b>曲の頭が入っていないかもしれません。</p>' : ''}<label class="f">動画と時間がずれているとき：取り込みが始まったのは、動画の何秒の所ですか<input type="number" id="tabOff" min="0" max="36000" step="1" inputmode="numeric" value="${off}" style="max-width:120px"></label><p class="sub" style="margin:4px 0 0">たとえば 10 と入れると、下の時間がすべて 10 秒ずれて、動画と合います。</p></div>` : `<div class="note"><p>${spot1.has(s.id) ? `「${esc(s.file)}」の場所を覚えています。下のボタンを押すと、選び直さずに鳴らせます。許可を聞かれたら、許可してください。` : `曲は保存していないので、ここで鳴らすには「${esc(s.file)}」をもう一度読み込んでください。聴きどころは残っています。`}</p><button type="button" class="btn" data-again>${s.sample ? 'サンプルを鳴らせるようにする' : spot1.has(s.id) ? 'この曲を鳴らせるようにする' : '曲を読み込み直す'}</button></div>`;
   h += '<p style="margin:10px 0 0"><button type="button" class="link" data-rev>この曲で、機材の感想を書く</button></p>';
   h += instHtml(s, can) + mapHtml(s, can) + '<p class="sub" style="margin:10px 0 18px">ヘッドホンやイヤホンは、左右を正しく着けてください。初めてなら「まずここ」の付いた所だけで十分です。灰色の枠は、機材による聞こえ方の違いの例です。どちらが良い・悪いではありません。</p>';
@@ -1893,8 +1901,12 @@ function mark() { document.querySelectorAll('[data-play]').forEach((b) => b.clas
 
 /* ---------- 曲を読み込む ---------- */
 let busy = false;
+const kind1 = (r) => (!r ? 'song' : r.has >= .25 ? 'song' : r.orch.p >= .28 || (r.has < .15 && r.orch.p >= .15 && r.string.p >= .15) ? 'orch' : r.piano.p >= .3 && r.drum.m < .3 && Math.max(r.string.p, r.brass.p, r.wood.p, r.guitar.p) < .15 ? 'piano' : r.has >= .15 ? 'song' : 'inst');
+const kind0 = (r) => (!r || !r.orch ? '' : r.orch.p >= .28 ? 'orch' : r.piano.p >= .3 && r.drum.m < .3 ? 'piano' : r.sing.m < .012 ? 'inst' : 'song');      // 前の版の決め方。前の版が自動で選んだままの曲は、読み込み直したときに選び直す
+const two = new Map();      // 曲 id → 声として選んだ所と、楽器として選んだ所 (種類を押し直したときに使う。画面を開いている間だけ)
+const useVox = (s) => { const t = two.get(s.id); if (t) Object.assign(s.m, t[kindOf(s) === 'song' ? 'song' : 'inst']); };
 function add(s) { stop(); const i = S.songs.findIndex((x) => x.file === s.file && !!x.sample === !!s.sample && Math.abs(x.m.dur - s.m.dur) < .5);
-  if (i >= 0) { s.id = S.songs[i].id; s.kind = kindOf(S.songs[i]); S.songs[i] = s; } else { if (S.songs.length >= 12) drop(S.songs.shift().id); S.songs.push(s); } S.cur = s.id; save(); return s; }
+  if (i >= 0) { s.id = S.songs[i].id; { const o = S.songs[i]; if (!(parseInt(o.id.slice(1, 9), 36) < Date.UTC(2026, 11, 28) && kindOf(o) === kind0(o.inst))) s.kind = kindOf(o); } S.songs[i] = s; } else { if (S.songs.length >= 12) drop(S.songs.shift().id); S.songs.push(s); } S.cur = s.id; save(); return s; }
 function drop(id) { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } if (au.dataset.id === id) { stop(); au.removeAttribute('src'); delete au.dataset.id; } }
 const fail = (t) => { $('err').textContent = t; $('err').hidden = !t; };
 const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -1908,7 +1920,7 @@ async function run(getBlob, meta) {          // getBlob: 音源ファイルか�
     $('ptext').textContent = '聴きどころを探しています'; let bar = 0, miss = false; const m = await measure(buf, (p) => { bar = Math.max(bar, p); $('pbar').style.width = Math.round(5 + bar * 70) + '%'; });      // 棒を戻さない
     if (!Y_W && !yn) { $('ptext').textContent = '楽器を調べるデータを読み込んでいます（最初の 1 回だけ）'; await yload().catch(() => { miss = true; }); } $('ptext').textContent = '楽器を聞き分けています'; const inst = miss ? null : m.songLoud < -65 ? null : await hearInstruments(buf, (p) => { $('pbar').style.width = Math.round(75 + p * 25) + '%'; }, flat(m)).catch((e) => { console.warn(e); return null; }); if (!inst && !miss) miss = 'net'; buf = null;
     if (m.songLoud < -65) { fail('このファイルには、ほとんど音が入っていません。別の曲を選んでください。'); return; }
-    if (inst && inst.vw) { m.vw = inst.vw; delete inst.vw; } m.lossy = packShift(meta, blob, m.dur); const s = add({ miss, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: inst && inst.orch.p >= .28 ? 'orch' : inst && inst.piano.p >= .3 && inst.drum.m < .3 ? 'piano' : inst && inst.sing.m < .012 ? 'inst' : 'song', m, inst, ...meta }); drop(s.id); if (blob) urls.set(s.id, URL.createObjectURL(blob)); render(); ok = true;
+    if (inst && inst.vw) { m.vw = inst.vw; delete inst.vw; } const kind = kind1(inst), pair = inst && { inst: { vox: m.vox, v: m.v }, song: m.revox(inst.tr) }; delete m.revox; if (inst) { delete inst.has; delete inst.tr; } m.lossy = packShift(meta, blob, m.dur); const s = add({ miss, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, m, inst, ...meta }); if (pair) { two.set(s.id, pair); useVox(s); save(); } drop(s.id); if (blob) urls.set(s.id, URL.createObjectURL(blob)); render(); ok = true;
   } catch (e) { console.error(e); fail('調べている途中で止まりました。もう一度選ぶか、別の曲で試してください。'); }
   finally { busy = false; $('pick').disabled = $('sample').disabled = $('tabOpen').disabled = $('tabGo').disabled = false; $('progress').hidden = true; if (ok) $('res').scrollIntoView({ behavior: calm() }); }
 }
@@ -2025,7 +2037,7 @@ $('songs').onclick = (e) => { const b = e.target.closest('[data-song]'); if (b) 
 $('res').addEventListener('click', async (e) => {
   const s = song(), t = e.target.closest('button'); if (!s || !t) return; const d = t.dataset;
   if (t.id === 'full') return full(); if (d.play) return play(d.play, +d.i); if (d.go) { const el = $('res').querySelector(`.pt[data-k=${d.go}], li[data-k=${d.go}]`); if (!el) return; if ($('more').contains(el)) $('more').open = true; el.scrollIntoView({ behavior: calm(), block: el.tagName === 'LI' ? 'center' : 'start' }); return; }
-  if (d.kind) { if (d.kind === kindOf(s)) return; stop(); s.kind = d.kind; save(); render(); return $('res').querySelector(`[data-kind=${d.kind}]`).focus(); }
+  if (d.kind) { if (d.kind === kindOf(s)) return; stop(); s.kind = d.kind; useVox(s); save(); render(); return $('res').querySelector(`[data-kind=${d.kind}]`).focus(); }
   if ('rev' in d) return Review.open(true);
   if ('again' in d) return s.sample ? openSample() : spot1.has(s.id) ? back(s.id) : pickFile();
   if ('copy' in d) return toast(await copy(text(s)) ? 'コピーしました。' : 'コピーできませんでした。');
